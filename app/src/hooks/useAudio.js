@@ -302,7 +302,17 @@ export function useAudio({ isSubscribed = false } = {}) {
 
   useEffect(() => {
     const events = ['click', 'keydown', 'touchstart', 'pointerdown']
-    const handler = () => tryStart()
+    const handler = () => {
+      // Synchronously create + resume AudioContext while still inside the gesture
+      // call stack. On Android WebView, the unlock window closes before any async
+      // gap (e.g. fetch in loadBuffer), so we must call resume() here — before
+      // tryStart() goes async — to guarantee the context is unlocked.
+      if (!ctxRef.current) {
+        ctxRef.current = new (window.AudioContext || window.webkitAudioContext)()
+      }
+      ctxRef.current.resume().catch(() => {})
+      tryStart()
+    }
     events.forEach(e => window.addEventListener(e, handler, { once: true, passive: true }))
     return () => events.forEach(e => window.removeEventListener(e, handler))
   }, [tryStart])
