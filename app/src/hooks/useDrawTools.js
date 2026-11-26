@@ -6,7 +6,7 @@ import Konva from 'konva'
 import {
   isFreeMode, snapToBoundary, closeFreeShape,
   addRectStruct, addCircleStruct, getBoundaryClosure, getShapeStyle,
-  applyRoofStripTexture,
+  applyRoofStripTexture, applyPathTexture,
 } from '../utils/drawUtils'
 import { PATH_COLOURS, WATER_COLOURS, HEDGE_COLOURS, DECKING_COLOURS } from './useGardenState'
 import { addStonesToGroup } from '../utils/rockBorderUtils'
@@ -174,6 +174,19 @@ export function useDrawTools({
         const sh = structLayer.findOne('#' + closedId)
         if (sh) { sh.destroy(); delete s.structDataRef.current[closedId]; structLayer.batchDraw() }
       })
+    }
+
+    // Apply path texture immediately on placement (PATH_COLOURS[0] is a #TX: token, not a CSS colour)
+    if (closedId && s.structDataRef.current[closedId]?.type === 'path' && TEXTURE_MAP) {
+      const placedShape = structLayer.findOne('#' + closedId)
+      if (placedShape) {
+        const d = s.structDataRef.current[closedId]
+        const onSel = (id, grp, e) => { onStructSelect(id, grp, e) }
+        const onEd  = (id) => { onEnterEdit?.(id) }
+        applyPathTexture(placedShape, PATH_COLOURS[0], d.pathWidth || s.defaultPathWidth || 18, structLayer, TEXTURE_MAP, onSel, onEd)
+        // Update structData colour to match
+        s.structDataRef.current[closedId].colour = PATH_COLOURS[0]
+      }
     }
 
     // Reset add/remove-point mode so handles don't appear red after shape creation (#33)

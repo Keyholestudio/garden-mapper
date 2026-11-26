@@ -5,6 +5,16 @@ _History for v1–v7 and Phases 1–6 archived at: `memory/deep/garden-planner/r
 
 ---
 
+## Pending for AAB v3 (target: ~Dec 9, 2026 — after Closed Testing window)
+_Changes deployed to web + debug APK. Held back from Play Store during Closed Testing per L114._
+
+| Change | Commit | Status |
+|--------|--------|--------|
+| Audio fix: AudioContext unlocked synchronously on first gesture (Android WebView) | `9bfb1af` | ⏳ AAB v3 |
+| Tray restructure: Fences→Borders, Paths→Borders submenu, Garden Friends category added | `2019acc` | ⏳ AAB v3 |
+
+---
+
 ## Current: React Scaffold — Phase 7 (Mobile & App Readiness)
 **Base:** Vite + React + Konva. Runs on http://localhost:5175 (or next available port).
 **Git:** Initialized in `projects/garden-planner/`. Commit after every confirmed change.

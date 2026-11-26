@@ -430,7 +430,7 @@ export function closeFreeShape({
 }) {
   if (freePts.length < 2) return null
 
-  const isPath       = currentMode === 'paths'
+  const isPath       = currentMode === 'paths' || (currentMode === 'fences' && fenceType === 'freeform')
   const isGate       = currentMode === 'paths' && pathSubTool === 'gate'
   const isFenceOpen  = currentMode === 'fences' && fenceType === 'fence'
   const isRockBorder   = currentMode === 'fences' && fenceType === 'rock-border'
