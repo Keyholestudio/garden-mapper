@@ -169,13 +169,6 @@ export function useDrawTools({
       onModeChange,
       onEnterEdit,
     })
-    if (closedId && onPushUndo) {
-      onPushUndo(() => {
-        const sh = structLayer.findOne('#' + closedId)
-        if (sh) { sh.destroy(); delete s.structDataRef.current[closedId]; structLayer.batchDraw() }
-      })
-    }
-
     // Apply path texture immediately on placement (PATH_COLOURS[0] is a #TX: token, not a CSS colour)
     if (closedId && s.structDataRef.current[closedId]?.type === 'path' && TEXTURE_MAP) {
       const placedShape = structLayer.findOne('#' + closedId)
@@ -187,6 +180,19 @@ export function useDrawTools({
         // Update structData colour to match
         s.structDataRef.current[closedId].colour = PATH_COLOURS[0]
       }
+    }
+
+    // Register undo AFTER texture is applied — path may now be wrapped in a ptxg_ group
+    if (closedId && onPushUndo) {
+      onPushUndo(() => {
+        // Destroy the texture wrapper group if present, otherwise the bare shape
+        const grp = structLayer.findOne('#ptxg_' + closedId)
+        const sh  = structLayer.findOne('#' + closedId)
+        if (grp) grp.destroy()
+        else if (sh) sh.destroy()
+        delete s.structDataRef.current[closedId]
+        structLayer.batchDraw()
+      })
     }
 
     // Reset add/remove-point mode so handles don't appear red after shape creation (#33)
