@@ -57,12 +57,12 @@ const FENCE_SVG = (
 )
 
 export const TOP_TOOLS = [
-  { id: 'beds',     label: 'Beds',      emoji: '🌿', svg: BED_SVG },
-  { id: 'building', label: 'Buildings', emoji: '🏠' },
-  { id: 'fences',   label: 'Fences',    emoji: '🪵', svg: FENCE_SVG },
-  { id: 'paths',    label: 'Paths',     emoji: '〰' },
-  { id: 'water',    label: 'Water',     emoji: '💧' },
-  { id: 'decor',    label: 'Decor',     emoji: '🪴' },
+  { id: 'beds',     label: 'Beds',           emoji: '🌿', svg: BED_SVG },
+  { id: 'building', label: 'Buildings',      emoji: '🏠' },
+  { id: 'fences',   label: 'Borders',        emoji: '🪵', svg: FENCE_SVG },
+  { id: 'water',    label: 'Water',          emoji: '💧' },
+  { id: 'decor',    label: 'Decor',          emoji: '🪴' },
+  { id: 'paths',    label: 'Garden Friends', emoji: '🐾' },
   // Select is always active by default — button hidden, mode persists
 ]
 
@@ -90,10 +90,11 @@ export const FENCE_ITEMS = [
       { id: 'rock-border-curved',   label: 'Curved Border',   hint: 'Click points · Enter to finish' },
     ],
   },
+  { id: 'freeform', label: 'Paths', emoji: '〰', hint: 'Click points · Enter to finish' },
 ]
 
 export const PATH_SUBS = [
-  { id: 'freeform', label: 'Freeform', hint: 'Click points · Enter to finish' },
+  // Garden Friends creatures will be listed here (Phase 1)
 ]
 
 export const BUILD_ITEMS = [
@@ -148,6 +149,8 @@ export const ITEMS_MAP = {
   beds: BED_SUBS, fences: FENCE_ITEMS, paths: PATH_SUBS,
   building: BUILD_ITEMS, water: WATER_ITEMS, decor: DECOR_ITEMS,
 }
+// Note: 'paths' mode ID is reused for Garden Friends (display label only changed in TOP_TOOLS).
+// PATH_SUBS will be populated with creature entries in Phase 1.
 
 // Helpers
 export function getActiveSub(currentMode, bedSubTool, fenceSubTool, fenceType, pathSubTool, buildingSubTool, waterSubTool, decorSubTool) {
@@ -168,6 +171,7 @@ export function handleSubChange(id, currentMode, { onBedSubTool, onFenceType, on
     if (id === 'picket-fence') { onFenceType('picket-fence'); return }
     if (id === 'gate')         { onFenceType('gate'); onDecorSubTool('gate-white'); return }
     if (id === 'rock-border-straight' || id === 'rock-border-curved') { onFenceType('rock-border'); onFenceSubTool(id); return }
+    if (id === 'freeform') { onFenceType('freeform'); onFenceSubTool('freeform'); return }
     onFenceType('hedge'); onFenceSubTool(id); return
   }
   if (currentMode === 'paths')    { onPathSubTool(id); return }

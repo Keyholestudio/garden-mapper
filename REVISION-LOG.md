@@ -13,6 +13,15 @@ _History for v1–v7 and Phases 1–6 archived at: `memory/deep/garden-planner/r
 
 ---
 
+### 2026-11-20 Session (PM)
+
+| Change | Commit | Status |
+|--------|--------|--------|
+| versionCode 1→2, versionName 1.0→1.1 in build.gradle | (Android Studio) | ✅ |
+| Signed AAB v2 built (58 MB) + uploaded to Internal Testing | — | ✅ |
+| Google Play production access application submitted | — | ✅ |
+| App optimization turned ON in Play Console Advanced Settings | — | ✅ |
+
 ### 2026-11-04 Session
 
 | Change | Commit | Status |

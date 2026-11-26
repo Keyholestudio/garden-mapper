@@ -89,7 +89,7 @@ export function useDrawTools({
     // Close-on-click-near-start
     const freePts = freePtsRef.current
     const T = 22 / scale
-    const isOpenLine = s.currentMode === 'paths' || s.fenceType === 'fence' || s.fenceType === 'rock-border'
+    const isOpenLine = s.currentMode === 'paths' || s.fenceType === 'fence' || s.fenceType === 'rock-border' || s.fenceType === 'freeform'
     if (freePts.length >= 3 && !isOpenLine) {
       const first = freePts[0]
       if (Math.hypot(pos.x - first.x, pos.y - first.y) < T * 1.2) {
@@ -135,7 +135,8 @@ export function useDrawTools({
     const isUG   = (s.currentMode === 'building' && (s.buildingSubTool === 'underground-electrical' || s.buildingSubTool === 'underground-plumbing')) ||
                    (s.currentMode === 'water' && s.waterSubTool === 'underground-plumbing')
     const isFenceOrGate = s.currentMode === 'fences' && (s.fenceType === 'picket-fence' || s.fenceType === 'rock-border')
-    const minPts = (isPath || isUG || isFenceOrGate) ? 2 : 3
+    const isFreeformPath = s.currentMode === 'fences' && s.fenceType === 'freeform'
+    const minPts = (isPath || isUG || isFenceOrGate || isFreeformPath) ? 2 : 3
     if (pts.length < minPts) {
       // Not enough points — show hint but don't close
       updateHint(pts, s.currentMode, s.buildingSubTool, s.pathSubTool)

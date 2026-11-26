@@ -1,0 +1,11 @@
+hydrangea soft pink regen → OK (26 s)
+snapdragon cluster regen → OK (21 s)
+loganberry regen → OK (16 s)
+ajuga regen → OK (16 s)
+creeping jenny regen → OK (16 s)
+pachysandra regen → OK (22 s)
+vinca regen → OK (21 s)
+horseradish regen → OK (16 s)
+hyssop regen → OK (16 s)
+comfrey red regen → OK (16 s)
+DONE

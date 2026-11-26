@@ -1,6 +1,51 @@
 # Garden Mapper - Project Status
 
-_Last updated: 2026-11-05 (Path textures + bed picker cleanup; path snap bug fixed)_
+_Last updated: 2026-11-19_
+
+### 🔄 Creature System — Bee Animation (2026-11-25)
+- Proof of concept complete at localhost:9000 (`creature-test.html`)
+- 8 bee frames processed (white BG removed) → `creature-bees/transparent/`
+- Record mode built: click waypoints → Enter/button to close → Copy Path JSON
+- Catmull-Rom spline smoothing, direction-aware frame switching, wing flap timer
+- **Next:** Rob records bee path → pastes JSON → integrate into app
+- Reference: `creatures/CREATURE-SYSTEM.md`
+
+### ✅ Audio Fix — Android First Launch (2026-11-25)
+- AudioContext now created + resumed synchronously in gesture handler
+- Commit `9bfb1af` — web deployed, Android gets fix in AAB v3
+
+### ✅ Garden Rename + Resize (2026-11-20)
+- Inline rename: green SVG pencil left of name in switcher, Enter/blur to save
+- Inline resize: click dims → W×H inputs, top-left anchor, boundary redraws live on canvas
+- Pencil icon: solid SVG, zero padding, tight row spacing
+- Last commits: `cd76077` – `ea266f2` — live on web ✅
+
+### ✅ Auth + Sign In Modal + Garden Limit Fixes (2026-11-20)
+- New `SignInModal.jsx`: title "Sign In", subtext "Back up your garden", equal-weight Google + Email buttons
+- Magic link (passwordless) email auth wired via `useAuth.sendMagicLink()` → Supabase OTP
+- Profile dropdown "Sign in with Google" → "Sign In · Save to cloud" (opens modal)
+- Garden limit bug fixed: Dream Garden was being counted toward free tier cap — now excluded consistently
+- `showSubscribeUpsell` now shows to signed-out users (was signed-in only)
+- New Garden button on limit now opens SignInModal (signed out) or SubscribeModal (free user)
+- Last commits: `0ec6f33`, `40d846f`, `e35e579` — live on web + Android ✅
+
+### ✅ Building Tool Texture Cleanup (2026-11-19)
+- Removed 3 old non-roofStrip textures (cedar-shingles, asphalt, terracotta) from colour picker
+- Reordered: 3 new roofStrip textures first (terracotta-tiles, cedar-shingles-strip, grey-shingles), then 4 flat colours
+- New buildings now default to terracotta tiles on draw
+- Save/load migration added for any saved gardens using old keys
+- Last commits: `3c1312a`, `23204da` — live on web ✅
+
+### ✅ WebP Migration — COMPLETE (2026-11-19)
+- **Started:** 2026-11-18 11:37 EST | **Tag:** `pre-webp-migration` → `a32ac6a`
+- **Final deploy:** commit `6e92ece` — web live + Android installed
+- **Result:** 714 WebPs on disk, 0 validator errors, grey placeholder bug fixed
+- **PNG backup:** `C:\Users\RG\Pictures\stickers-png-backup-2026-11-19\` (717 files)
+
+### ✅ Resolved Watch Item — pack-core removal (2026-11-16)
+- Removed `core` from `PACK_REGISTRY` in `index.js` (commit `404d663`)
+- Save/load confirmed working with core catalog plants — Rob tested 2026-11-16 ✅
+- Revert instructions still in `memory/2026-11-16.md` if ever needed
 _Change history archived at: `memory/deep/garden-planner/project-history.md`_
 
 ---
@@ -14,6 +59,20 @@ A web-based garden planner - React + Vite + Konva canvas, colour variant picker,
 
 ### Resume Phrase
 `resume Garden Mapper React scaffold`
+
+### ✅ WebP Migration — All Code + Assets Complete (2026-11-18/19)
+
+714 WebPs live. 0 validator errors. Grey placeholder fix deployed. Android installed. See daily log 2026-11-19.md.
+
+**8 locations (L112):**
+1. `usePlantCatalog.js` — all `src:` fields
+2. `pack-*.js` (41 files) — explicit `src:` fields only
+3. `GardenEditor.jsx` — getSrc fallback string
+4. `cdnUtils.js` — stickerSrc() hardcoded .png check
+5. `toolMenuData.jsx` — decor/tool icon src paths
+6. `useSaveLoad.js` — baseSrc lookup ~L1672
+7. `useGardenState.js` — DECOR_VARIANTS, PLANT_VARIANTS explicit src fields
+8. Validator script — switch to .webp + fix key-as-filename blind spot
 
 ---
 
@@ -79,6 +138,146 @@ cd projects/garden-planner/app && npm run dev
 
 ---
 
+## 🚀 Production Launch Checklist (added 2026-11-16)
+
+> Sequential. Do NOT skip steps. L114 stays in effect until Step 5 is complete.
+> Goal: Push the cleanest, most up-to-date build to Google Play Production.
+
+---
+
+### STAGE 1 — Sticker Catalog Cleanup (prerequisite for everything else)
+
+**1a. Resolve 39 missing PNG errors**
+- These are catalog entries (`usePlantCatalog.js` or pack files) with explicit `src:` fields pointing to files that don't exist in `app/public/stickers/`
+- Root cause: stickers were regenned with `--force` (deletes original) but replacements were never approved+committed
+- Fix: for each missing PNG, either (a) approve the pending regen in `stickers/generated/pending/` and commit, or (b) restore the original from git history if the regen was rejected
+- Run `pwsh tools/validate-tray.ps1` after → must show 0 MISSING PNG errors before proceeding
+
+**1b. Audit 250 orphan PNG warnings**
+- These are PNGs in `app/public/stickers/` that have no matching `src:` reference in any catalog or pack
+- Likely causes: old regen artifacts, variant PNGs that were removed from PLANT_VARIANTS, or PNGs from deleted catalog entries
+- Fix: run validator, review list, delete confirmed orphans from `app/public/stickers/` and `stickers/` mirror
+- This reduces Vercel deploy size and eliminates noise from future validator runs
+- Do NOT delete anything without confirming it's genuinely unreferenced
+
+**1c. Approve all pending sticker regens**
+- 62 regenerated WebPs sitting in `C:\Users\RG\webp-stickers\output\replacement\` — all have matching PNGs in `stickers/generated/pending/`
+- For each: visually approve the PNG preview → copy PNG to `app/public/stickers/` → WebP goes to replacement folder for deploy day
+- Commit all approved PNGs in one batch commit
+- After commit: re-run validator → 0 errors required
+
+---
+
+### STAGE 2 — WebP Migration (L114 deploy, coordinated)
+
+> ⚠️ This is the highest-risk step. Vercel deploy + new AAB must ship together.
+
+**2a. Pre-work (safe to do now)**
+- 748 WebPs already converted at Q85 → `C:\Users\RG\webp-stickers\output\`
+- 62 regen replacements in `output\replacement\` — copy these over the matching files in `output\` first
+- Run a final visual spot-check on a sample from each category
+
+**2b. Update the 8 code locations (L112)**
+1. `usePlantCatalog.js` — all `src:` fields: `.png` → `.webp`
+2. `pack-*.js` (41 files) — explicit `src:` fields: `.png` → `.webp`
+3. `GardenEditor.jsx` — `getSrc` fallback: `` `/stickers/${p.key}.png` `` → `.webp`
+4. `cdnUtils.js` — check `stickerSrc()` for hardcoded `.png`
+5. `toolMenuData.jsx` — decor/tool icon `src` paths
+6. `useSaveLoad.js` — `baseSrc` lookup at line ~1672
+7. `useGardenState.js` — `DECOR_VARIANTS`, `PLANT_VARIANTS` explicit `src` fields
+8. Android APK rebuilds automatically via `deploy-android.bat`
+
+**2c. Replace PNGs with WebPs**
+- Copy `C:\Users\RG\webp-stickers\output\*.webp` → `app/public/stickers/`
+- Delete all `.png` files from `app/public/stickers/`
+- Run validator → 0 errors (now checking for `.webp` files)
+
+**2d. Build and test locally**
+- `npm run build` → check for errors
+- `npm run preview` at localhost:5201 — test plant tray, place stickers, save/load
+- Test on Android via USB: `deploy-android.bat` → verify stickers load on device
+
+**2e. Coordinated deploy**
+- Push to GitHub (Vercel auto-deploys web)
+- Build and upload new signed AAB to Play Console → Internal Testing track
+- Verify on web + device before marking done
+
+---
+
+### STAGE 3 — Feature Parity (web changes → mobile)
+
+> All web changes from Oct–Nov 2026 that haven't been in a mobile build yet.
+
+**3a. Audit web-only changes since last AAB**
+- Struct multiselect (lasso, dblclick, long-press) — `6f93ec3`
+- Music resumes from position on tab return — `43bdbdd`
+- Roof strip texture system — `626019b`
+- Building border removed, group merge overhaul
+- Rock border mobile drag (still jumpy — investigate before shipping)
+- SFX clips (source from freesound.org/mixkit.co — pending)
+- Strip sound controls from MoreModal (now in profile dropdown — redundant section)
+- Garden rename (pencil icon in My Gardens)
+
+**3b. Decide what ships in this build**
+- Rock border drag on mobile: fix or hold? (marked HIGH priority, still jumpy)
+- SFX: source clips first, then wire — or ship without and add in next build?
+- Garden rename: low risk, include
+- Strip MoreModal sound section: low risk, include
+
+**3c. Test on device (USB)**
+- All new features verified on Android before AAB upload
+
+---
+
+### STAGE 4 — Play Store Production Application
+
+> Per Google's requirements (personal accounts post Nov 13 2023):
+> ✅ Closed testing track published
+> ✅ 12+ testers opted in continuously for 14+ days
+> → Ready to apply
+
+**4a. Apply for Production access**
+- Play Console → Dashboard → Apply for Production
+- Answer Google's questions about app design, testing process, production readiness
+- Typical review time: 7 days (can vary)
+
+**4b. During review**
+- Supabase: upgrade to Pro before launch (auto-pause risk on free tier)
+- Privacy policy: confirm gardenmapper.ca/store-policy is live and current
+- If enabling Vercel Analytics: update store-policy to disclose it first
+
+**4c. On approval**
+- Create Production release in Play Console
+- Upload the latest signed AAB (from Stage 2 or Stage 3)
+- Set rollout percentage (start at 20% → watch for crashes → increase)
+- Monitor Play Console for ANRs/crashes in first 48h
+
+---
+
+### STAGE 5 — Internal Testing Fast-Track (ongoing)
+
+> You're right: once approved for Production, future builds don't need 14-day closed testing.
+> Internal Testing → Production is a direct path with no waiting period.
+
+- For every future release: build AAB → upload to Internal Testing (immediate) → promote to Production when ready
+- Closed Testing is only required for the initial Production access unlock (which is now done)
+- Keep at least 2-3 internal testers active so you can verify before each Production push
+
+---
+
+### Current Blockers Summary
+
+| # | Blocker | Blocks |
+|---|---------|--------|
+| 1 | 39 missing PNGs (approve regens) | Stage 1, validator clean |
+| 2 | 250 orphan PNGs (audit + clean) | Validator clean, clean deploy |
+| 3 | WebP code changes (8 files) | Stage 2 deploy |
+| 4 | Rock border mobile drag (jumpy) | Stage 3 quality gate |
+| 5 | SFX clips not sourced | Stage 3 (optional for this build) |
+| 6 | Supabase Pro upgrade | Stage 4 (before launch) |
+
+---
+
 ## Phase Status
 
 | Phase | Status |
@@ -122,7 +321,11 @@ cd projects/garden-planner/app && npm run dev
 ## Open Items
 
 ### 🔴 Immediate
+- **[TODO - due Feb 27, 2027] Google Play Trader Status** — Must declare trader status before Feb 27 deadline. Requires: (1) Register a business name, (2) Get a PO box for public address, (3) Return to Play Console → Advanced Settings → Trader Status → select "This is a trader account" and enter business details. Business name + address will be publicly visible to EU/UK users only.
+
 - **[TODO] Better background removal tool** - current pipeline (chroma key) struggles with ombre/gradient Gemini backgrounds. Investigate `rembg` (AI-based, local) or Remove.bg API for Rob-provided images with complex backgrounds.
+- **[TODO] Full sticker catalog audit** — fine-tooth comb of all images in `app/public/stickers/`. Process: (1) run validator to get 0-error baseline, (2) for each plant in the tray, grep catalog + packs to confirm exactly ONE entry exists, (3) cross-check that the PNG on disk matches what the catalog references (not a stale June version when Sept regen exists), (4) check for core catalog entries that have a newer pack equivalent and remove the duplicate via L119, (5) check `stickers/generated/pending/` for approved regens not yet deployed. This is the same process used 2026-11-16 but applied systematically to all plants, not just the ones Rob noticed.
+- **[TODO] Validator blind spot: key-as-filename pack entries** — 	ools/validate-tray.ps1 only checks explicit src: fields. Pack entries without src: (key-as-filename convention) show as false orphan warnings. Fix: update validator to also check <key>.png for entries missing src:. Option B (longer): add explicit src: to all such pack entries. Do Option A first. See session notes 2026-11-16.
 - **[TODO] Enable Vercel Analytics** - one toggle in Vercel dashboard (Project → Analytics → Enable). Free on hobby plan. Gives country-level web traffic passively. **Privacy policy impact:** must disclose that anonymous usage data (page views, country, referrer) is collected via Vercel Analytics and processed by Vercel Inc. No IP addresses stored. Add a bullet to the Analytics/Tracking section of gardenmapper.ca/store-policy before enabling. Low effort - Vercel provides standard disclosure language. Do this before or same session as enabling the toggle.
 
 - **[DONE] Lotus** - Rob provided image (cyan BG), processed + committed. Live on web. Android deploy pending USB.
@@ -190,6 +393,10 @@ cd projects/garden-planner/app && npm run dev
 - **[DONE] Roof strip texture system** — new repeating pattern mode for buildings. Tiles L-R or T-B (Rotate button). Edges locked to bounding box. Live resize refreshes tile. 3 textures: Terracotta Roof, Grey Shingles, Cedar Shingles. See L117.
 - **[DONE] Building border removed** — all building rects now borderless.
 - **[DONE] Building group merge overhaul** — textures preserved on merge, drag stays locked, save/load works. See session log 2026-11-06.
+- **[DONE] Struct multiselect** — lasso, dblclick, mobile long-press now selects fences/beds/pools/paths/buildings. Multi-move + multi-delete work for structs. Commit `6f93ec3`.
+- **[DONE] Music resume from position** — tab switch no longer restarts track from beginning. Commit `43bdbdd`.
+- **[DONE] stickers-test/ gitignored** — removed from deploys, saves ~3 MB/build. Commit `f8cc93f`.
+- **[DONE] Vercel Pro** — upgraded 2026-11-06. Was hitting 10 GB free tier storage cap (11.53 GB used).
 - **[FUTURE ⭐] Grouped building resize** — resizing a building group while keeping shared edges locked is not solved. Requires custom transform interception. For now: disconnect → resize → rejoin.
   - **[DEFER] Music pack upsell UI** - premium track gate is wired, upsell UI comes later
 - **[NEXT] Garden rename** - pencil icon in My Gardens, updates name in localStorage + cloud sync. Medium effort, low risk.

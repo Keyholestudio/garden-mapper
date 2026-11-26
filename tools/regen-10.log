@@ -1,0 +1,386 @@
+Regen started: 11/08/2026 10:32:03
+=== START: hydrangea soft pink regen ===
+============================================================
+Garden Mapper ù Single Sticker: hydrangea soft pink regen
+============================================================
+Sticker ID:  flower-cluster_hydrangea_M_CA-US-FR-GB-AU
+Template:    plant | Size: M (256px)
+  Background: using hardcoded spec from colours string
+
+Checking Gemini tab (index 0)...
+Gemini tab 0 not open ù opening now...
+Opening new Gemini tab in Brave...
+Gemini tab opened.
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 815KB
+Running pipeline (background removal)...
+CLEAN saved: flower-cluster_hydrangea_M_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/flower-cluster_hydrangea_M_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 70: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\flower-cluster_hydrangea_M_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: hydrangea soft pink regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\flower-cluster_hydrangea_M_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "hydrangea soft pink regen" --upload-only
+============================================================
+=== END: hydrangea soft pink regen — OK (26 s) ===
+=== START: snapdragon cluster regen ===
+============================================================
+Garden Mapper ù Single Sticker: snapdragon cluster regen
+============================================================
+Sticker ID:  flower-spike_snapdragon_M_CA-US-FR-GB-AU
+Template:    plant | Size: M (256px)
+  Background: auto-selected cyan (#00FFFF) as safest chroma for plant colours
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 781KB
+Running pipeline (background removal)...
+CLEAN saved: flower-spike_snapdragon_M_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/flower-spike_snapdragon_M_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 69: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\flower-spike_snapdragon_M_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: snapdragon cluster regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\flower-spike_snapdragon_M_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "snapdragon cluster regen" --upload-only
+============================================================
+=== END: snapdragon cluster regen — OK (21 s) ===
+=== START: loganberry regen ===
+============================================================
+Garden Mapper ù Single Sticker: loganberry regen
+============================================================
+Sticker ID:  fruit-berry_loganberry_M_CA-US-FR-GB-AU
+Template:    plant | Size: M (256px)
+  Background: auto-selected cyan (#00FFFF) as safest chroma for plant colours
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 687KB
+Running pipeline (background removal)...
+CLEAN saved: fruit-berry_loganberry_M_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/fruit-berry_loganberry_M_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 68: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\fruit-berry_loganberry_M_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: loganberry regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\fruit-berry_loganberry_M_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "loganberry regen" --upload-only
+============================================================
+=== END: loganberry regen — OK (16 s) ===
+=== START: ajuga regen ===
+============================================================
+Garden Mapper ù Single Sticker: ajuga regen
+============================================================
+Sticker ID:  ground-cover_ajuga_XS_CA-US-FR-GB-AU
+Template:    plant | Size: XS (96px)
+  Background: auto-selected cyan (#00FFFF) as safest chroma for plant colours
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 655KB
+Running pipeline (background removal)...
+CLEAN saved: ground-cover_ajuga_XS_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/ground-cover_ajuga_XS_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 65: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\ground-cover_ajuga_XS_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: ajuga regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\ground-cover_ajuga_XS_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "ajuga regen" --upload-only
+============================================================
+=== END: ajuga regen — OK (16 s) ===
+=== START: creeping jenny regen ===
+============================================================
+Garden Mapper ù Single Sticker: creeping jenny regen
+============================================================
+Sticker ID:  ground-cover_creeping-jenny_XS_CA-US-FR-GB-AU
+Template:    plant | Size: XS (96px)
+  Background: auto-selected magenta (#FF00FF) as safest chroma for plant colours
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 709KB
+Running pipeline (background removal)...
+CLEAN saved: ground-cover_creeping-jenny_XS_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/ground-cover_creeping-jenny_XS_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 74: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\ground-cover_creeping-jenny_XS_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: creeping jenny regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\ground-cover_creeping-jenny_XS_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "creeping jenny regen" --upload-only
+============================================================
+=== END: creeping jenny regen — OK (16 s) ===
+=== START: pachysandra regen ===
+============================================================
+Garden Mapper ù Single Sticker: pachysandra regen
+============================================================
+Sticker ID:  ground-cover_pachysandra_XS_CA-US-FR-GB-AU
+Template:    plant | Size: XS (96px)
+  Background: auto-selected magenta (#FF00FF) as safest chroma for plant colours
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 534KB
+Running pipeline (background removal)...
+CLEAN saved: ground-cover_pachysandra_XS_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/ground-cover_pachysandra_XS_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 71: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\ground-cover_pachysandra_XS_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: pachysandra regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\ground-cover_pachysandra_XS_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "pachysandra regen" --upload-only
+============================================================
+=== END: pachysandra regen — OK (22 s) ===
+=== START: vinca regen ===
+============================================================
+Garden Mapper ù Single Sticker: vinca regen
+============================================================
+Sticker ID:  ground-cover_vinca_XS_CA-US-FR-GB-AU
+Template:    plant | Size: XS (96px)
+  Background: auto-selected red (#FF0000) as safest chroma for plant colours
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 696KB
+Running pipeline (background removal)...
+CLEAN saved: ground-cover_vinca_XS_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/ground-cover_vinca_XS_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 65: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\ground-cover_vinca_XS_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: vinca regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\ground-cover_vinca_XS_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "vinca regen" --upload-only
+============================================================
+=== END: vinca regen — OK (21 s) ===
+=== START: horseradish regen ===
+============================================================
+Garden Mapper ù Single Sticker: horseradish regen
+============================================================
+Sticker ID:  herb-culinary_horseradish_M_CA-US-FR-GB-AU
+Template:    plant | Size: M (256px)
+  Background: auto-selected magenta (#FF00FF) as safest chroma for plant colours
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 654KB
+Running pipeline (background removal)...
+CLEAN saved: herb-culinary_horseradish_M_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/herb-culinary_horseradish_M_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 71: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\herb-culinary_horseradish_M_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: horseradish regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\herb-culinary_horseradish_M_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "horseradish regen" --upload-only
+============================================================
+=== END: horseradish regen — OK (16 s) ===
+=== START: hyssop regen ===
+============================================================
+Garden Mapper ù Single Sticker: hyssop regen
+============================================================
+Sticker ID:  herb-medicinal_hyssop_M_CA-US-FR-GB-AU
+Template:    plant | Size: M (256px)
+  Background: auto-selected red (#FF0000) as safest chroma for plant colours
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 685KB
+Running pipeline (background removal)...
+CLEAN saved: herb-medicinal_hyssop_M_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/herb-medicinal_hyssop_M_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 67: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\herb-medicinal_hyssop_M_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: hyssop regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\herb-medicinal_hyssop_M_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "hyssop regen" --upload-only
+============================================================
+=== END: hyssop regen — OK (16 s) ===
+=== START: comfrey red regen ===
+============================================================
+Garden Mapper ù Single Sticker: comfrey red regen
+============================================================
+Sticker ID:  herb-medicinal_comfrey_L_CA-US-FR-GB-AU
+Template:    plant | Size: L (384px)
+  Background: using hardcoded spec from colours string
+
+Checking Gemini tab (index 0)...
+Verifying account...
+[OK] Rob's account confirmed.
+Navigating to fresh chat...
+Navigating tab 0 to fresh Gemini chat...
+  Tab 0 fresh URL: https://gemini.google.com/u/2/app
+Tab 0 URL after navigate: https://gemini.google.com/u/2/app
+Baseline: none
+Prompt sent: SENT | Waiting up to 240s...
+RAW saved: 848KB
+Running pipeline (background removal)...
+CLEAN saved: herb-medicinal_comfrey_L_CA-US-FR-GB-AU.png
+RAW archived: stickers/raw-archive/herb-medicinal_comfrey_L_CA-US-FR-GB-AU_raw.png
+  [warn] WebP conversion skipped: 'charmap' codec can't encode character '\u2192' in position 68: character maps to <undefined>
+
+Sending Telegram preview to Rob...
+PREVIEW_READY: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\herb-medicinal_comfrey_L_CA-US-FR-GB-AU.png
+Sticker saved to pending. Main agent will send Telegram preview for: comfrey red regen
+
+Waiting for Rob's approval (send OK in Telegram to proceed)...
+(Or run with --force to skip preview and upload immediately)
+
+============================================================
+PREVIEW SENT
+Clean sticker: C:\Users\RG\.openclaw\workspace\projects\garden-planner\stickers\generated\pending\herb-medicinal_comfrey_L_CA-US-FR-GB-AU.png
+When Rob approves, run:
+  python sticker-generate-one.py "comfrey red regen" --upload-only
+============================================================
+=== END: comfrey red regen — OK (16 s) ===
+
+=== SUMMARY ===
+hydrangea soft pink regen → OK (26 s)
+snapdragon cluster regen → OK (21 s)
+loganberry regen → OK (16 s)
+ajuga regen → OK (16 s)
+creeping jenny regen → OK (16 s)
+pachysandra regen → OK (22 s)
+vinca regen → OK (21 s)
+horseradish regen → OK (16 s)
+hyssop regen → OK (16 s)
+comfrey red regen → OK (16 s)

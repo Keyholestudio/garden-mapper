@@ -300,6 +300,7 @@ export function isFreeMode(currentMode, bedSubTool, fenceSubTool, fenceType, bui
   if (currentMode === 'fences'   && fenceType === 'picket-fence') return true
   // fenceType === 'gate' is now sticker placement (not line drawing) — do not activate draw tool
   if (currentMode === 'fences'   && fenceType === 'rock-border') return true
+  if (currentMode === 'fences'   && fenceType === 'freeform') return true
   if (currentMode === 'fences'   && fenceSubTool && fenceSubTool !== 'square') return true
   if (currentMode === 'paths'    && pathSubTool) return true
   if (currentMode === 'water'    && waterSubTool === 'pond') return true
@@ -504,6 +505,7 @@ export function closeFreeShape({
   let type, label
   if (isGate)        { type = 'gate';                      label = GATE_STYLES[gateType]?.label || 'Gate' }
   else if (isPath)   { type = 'path';                      label = 'Path'      }
+  else if (currentMode === 'fences' && fenceType === 'freeform') { type = 'path'; label = 'Path' }
   else if (isUnderground) {
     // Check both building and water modes for plumbing
     const ugSub = currentMode === 'water' ? waterSubTool : buildingSubTool

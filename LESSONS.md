@@ -1,6 +1,125 @@
 # Garden Planner — Project Lessons
 _L001–L009, L016–L019, L020, L026–L028, L030–L053 archived at: `memory/deep/garden-planner/lessons-archive.md`_
 
+## L123 — Always reference attached screenshots before acting (2026-11-20)
+**What happened:** Rob said "remove the garlic on the right" with a screenshot attached showing two files side by side. I acted on the text alone without reading the image, deleted the correct file instead of the wrong one.
+**Rule:** When Rob attaches an image, treat it as the authoritative context — not the text alone. Read the image first, confirm what it shows, then act. Spatial references like "the one on the left/right", "this file", "that image" always refer to the attached screenshot. Never act on ambiguous text without cross-referencing the visual.
+
+---
+
+## L122 — Answer the question before acting (2026-11-20)
+**What happened:** Rob asked "where did the dead space come from?" multiple times. Each time I launched into another fix attempt instead of stopping to investigate and answer. Rob had to repeat the question several times.
+**Rule:** When Rob asks a question mid-task, stop and answer it before doing anything else. Don't treat a question as a signal to try again. If the answer requires investigation, investigate → answer → then act. A question unanswered costs Rob tokens and trust. If you genuinely don't know the answer yet, say so and explain what you need to check.
+
+---
+
+## L121 — stickers-backup/ is the safety net — check it before regenerating (2026-11-16)
+
+**What happened:** Multiple stickers were thought to be lost (deleted by --force regen, not in pending folder). All were recoverable from `stickers-backup/stickers/`.
+
+**Rule:** Before regenerating any sticker from scratch, always check:
+1. `stickers-backup/stickers/` — original versions
+2. `stickers/generated/pending/` — regens awaiting approval
+3. `C:\Users\RG\webp-stickers\output\replacement\` — Nov 7 regens as WebP
+4. `C:\Users\RG\webp-stickers\output\` — full batch WebP conversion
+
+If a PNG is missing from `app/public/stickers/` but present in backup — restore from backup. Only regenerate if it's missing from ALL four locations.
+
+**Also:** When a sticker is deleted accidentally, restore from backup before committing anything. Never commit a deletion without confirming the file is genuinely unwanted.
+
+---
+
+## L120 — Two catalog systems exist — always check both before any plant operation (2026-11-16)
+
+**What happened:** Plants were appearing twice in the tray because they existed in BOTH `usePlantCatalog.js` (core, old system) AND a pack file (new system). Removing from one left the other still active.
+
+**The two systems:**
+- `usePlantCatalog.js` — original ~190 entries, explicit `src:` fields, loaded statically via `PLANT_CATALOG_TRAY`
+- `pack-*.js` files — newer entries, richer metadata, loaded via `ALL_PACK_ENTRIES` (static) + `useLazyPacks` (runtime)
+
+**Rule:** Before ANY plant operation (replace image, remove, rename), grep BOTH sources:
+```
+Select-String -Path app/src/hooks/usePlantCatalog.js, app/src/data/packs/*.js -Pattern "<plantname>"
+```
+If two entries exist — stop. Identify which is the keeper (pack = preferred, richer metadata). Flag to Rob before proceeding. Removing the wrong one breaks saved gardens.
+
+**Also check `pack-core.js`:** This file re-exports all of `PLANT_CATALOG` via the lazy pack system. If pack-core is in `PACK_REGISTRY`, every core catalog plant appears twice. As of 2026-11-16, pack-core was removed from PACK_REGISTRY (commit `404d663`) — do not re-add without understanding the dedup implications.
+
+**When removing a core duplicate (L119 flow):**
+1. Confirm the pack entry has richer metadata (latin name, search terms, traits)
+2. Confirm the pack PNG exists on disk
+3. Remove the core catalog line from `usePlantCatalog.js`
+4. Delete the core PNG (different filename from pack PNG)
+5. Run validator — 0 errors required
+6. Commit + push
+
+---
+
+## L119 — Removing a plant from the catalog (2026-11-16)
+
+**See also L120** — always grep both catalog systems before proceeding.
+
+**⚠️ HIGH RISK — requires explicit approval from Rob before proceeding.**
+
+**Why it's risky:** Any user with a saved garden containing the removed plant key will get an unresolvable image — a broken/grey placeholder — permanently. There is no migration path once it's deployed. This cannot be undone for affected users.
+
+**When it's acceptable:**
+- The plant is a confirmed duplicate of another catalog entry (same species, different key)
+- The app has not yet launched publicly (pre-production)
+- Rob has explicitly said "go ahead, remove it"
+- The duplicate was never the primary entry shown to users (e.g. it was always shadowed by a pack entry)
+
+**When it is NOT acceptable:**
+- App is live with real users who may have placed this plant
+- Any doubt about whether the key appears in real saved gardens
+- Rob has not explicitly approved the removal
+
+**Process:**
+1. **Flag to Rob** — state exactly: which key is being removed, why it's a duplicate, and the broken-garden risk for any users who placed it
+2. **Wait for explicit go-ahead**
+3. **Find all references** — grep entire `src/` for the key. Must appear only in `usePlantCatalog.js` (or the target pack). If found in `useSaveLoad.js`, `GardenEditor.jsx`, `PLANT_VARIANTS`, or any migration code — stop.
+4. **Remove catalog entry** — delete the single line from `usePlantCatalog.js` or pack file
+5. **Delete PNG files** — remove from `app/public/stickers/` and `stickers/` mirror
+6. **Run validator** — confirm 0 errors
+7. **Commit + push**
+
+**See also:** L118 (replacing a sticker image). L118 is for updating an image in place — no catalog changes, no file deletions. Use L118 first. Only use L119 when a true duplicate entry needs to be eliminated entirely.
+
+---
+
+## L118 — Replacing a sticker image (2026-11-16)
+
+**Goal:** Update the image a plant shows in the app without creating duplicates, broken links, or new catalog entries.
+
+**Rule:** You are replacing an image, not adding a plant. Touch zero catalog/pack files. Touch zero filenames. Only overwrite the pixel content of the existing file.
+
+**Process:**
+1. **Find the live filename** — grep catalog + packs for the plant name. The `src:` field (or key-as-filename fallback) tells you the exact path the app loads.
+2. **Confirm the replacement image exists** — verify the new PNG is on disk and is the right plant.
+3. **Overwrite only** — `Copy-Item <new-image> <live-filename> -Force`. One file in, one file out. No new files created.
+4. **Run validator** — confirm 0 errors before committing.
+5. **Commit + push** — single commit, message like `stickers: update ajuga image to Sept 2026 regen`.
+
+**What NOT to do:**
+- Never copy to a different filename than what the catalog uses
+- Never delete the original before copying the replacement
+- Never touch `usePlantCatalog.js`, `pack-*.js`, or any JS file
+- Never create a second file for the same plant
+
+**Trigger phrase:** "Update the [plant] sticker — replace the existing image with [version]. Don't create new files, don't touch the catalog."
+
+**Related:** L119 (removing a plant). L118 is image-only — never creates or deletes catalog entries or filenames. If the pre-flight reveals a duplicate catalog entry, that is an L119 situation — flag it, do not proceed with L118 alone.
+
+**Pre-flight check (mandatory):** Before any sticker replacement, run:
+```
+Select-String -Path app/src/hooks/usePlantCatalog.js, app/src/data/packs/*.js -Pattern "<plantname>"
+```
+Confirm exactly ONE entry exists and note its `src:` or key filename. If two entries exist for the same plant — **stop and flag it** before proceeding. Do not proceed with a replacement that would leave one entry broken.
+
+**Additional check — lazy pack duplication (added 2026-11-16):** Even if only one catalog entry exists, plants can appear twice if `pack-core` is in `PACK_REGISTRY` (it re-exports all of PLANT_CATALOG via useLazyPacks). After any image replacement on a core catalog plant, confirm the plant appears only once in the web tray. If it appears twice, see the pack-core standing watch item in PROJECT.md.
+
+---
+
 ## L117 — Roof-strip texture system: how to add a new repeating roof pattern (2026-11-05)
 
 **What it is:** A special texture mode for building rects where the image tiles in one direction only (left-right or top-bottom) and the locked edges always fill the bounding box exactly. Used for roofs with tiles, shingles, etc.
@@ -618,6 +737,21 @@ Settings: `sharp(inp).webp({ quality: 85 })` → 81–86% size reduction, visual
 **What happened:** Victorian lantern image had a washed-out pink background (~253,129,252) instead of standard magenta. Distance from #FF00FF was 130 — well outside process-rob-images.py's default tolerance of 80. Result: background survived the key pass and appeared in the output.
 **Fix:** Sample the 4 image corners to detect actual BG colour before keying. Key against detected colour with tolerance 80, not against hardcoded #FF00FF.
 **Rule:** Before running process-rob-images.py on any Rob image, sample the corners: `arr[0,0], arr[0,w-1], arr[h-1,0], arr[h-1,w-1]`. If the mean differs from (255,0,255) by more than 50, use corner-detected colour as the chroma key target. The script should be updated to do this automatically.
+
+---
+
+## L122 — Sticker src path migration: use .replace(/\.png$/, '.webp') pattern for forward compatibility (2026-11-19)
+
+**Context:** WebP migration (2026-11-18/19) replaced all sticker PNGs with WebPs. Saved gardens in Supabase/localStorage still contained legacy `.png` src paths. On load, those paths 404'd and plants rendered as grey placeholders.
+
+**Fix applied in `useSaveLoad.js`:** Three locations where src paths are reconstructed on garden load now run `.replace(/\.png$/, '.webp')` on the raw saved src before fetching:
+1. `entry.src` reconstruction in the plant restore loop (~L684)
+2. `entry.variantSrc` before loading colour variant images (~L729)
+3. `displaySrc` in the post-restore image refresh loop (~L863)
+
+**Forward compatibility rule:** Any time a sticker file is replaced or renamed in future, the same pattern applies — saved gardens will carry stale paths and need a migration shim on load. Do not rely on users clearing their cache.
+
+**Next step (pre-launch):** Build a version-stamp system so sticker URLs include a content hash or deploy version (e.g. `?v=2`). This makes future replacements seamless — browsers re-fetch automatically when the version changes, no migration shims needed.
 
 ---
 
