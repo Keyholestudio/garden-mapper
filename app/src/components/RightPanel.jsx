@@ -189,7 +189,12 @@ export default function RightPanel({
     // ── Decor variant panel (Fountains, Rocks, etc.) ─────
     const decorGroup = DECOR_VARIANTS[d.decorGroup]
     if (decorGroup) {
-      const activeVariant = decorGroup.find(v => v.src === (d.variantSrc || decorGroup[0].src)) || decorGroup[0]
+      const isGardenFriend = d.family === 'Garden Friend'
+      // Garden Friends: active swatch keyed on routeSize (all variants share same src)
+      const activeRouteSize = d.creaturePathSize || 'M'
+      const activeVariant = isGardenFriend
+        ? (decorGroup.find(v => v.routeSize === activeRouteSize) || decorGroup[1])
+        : (decorGroup.find(v => v.src === (d.variantSrc || decorGroup[0].src)) || decorGroup[0])
       return (
         <div className="right-panel" onPointerDown={e => e.stopPropagation()}>
           <div className="panel-content">
@@ -199,17 +204,25 @@ export default function RightPanel({
             </div>
             <div className="panel-h2">{d.label || 'Decor'}</div>
             <div className="panel-sub">{activeVariant.subtitle}</div>
-            <div className="panel-title" style={{marginTop:8}}>SIZE</div>
+            <div className="panel-title" style={{marginTop:8}}>{isGardenFriend ? 'ROUTE' : 'SIZE'}</div>
             <div className="colour-swatch-row">
-              {decorGroup.map(v => (
-                <div
-                  key={v.label}
-                  className={`colour-swatch${v.src === (d.variantSrc || decorGroup[0].src) ? ' selected' : ''}`}
-                  style={{ background: v.colour }}
-                  title={v.subtitle}
-                  onClick={() => onPlantVariantChange?.(v.src, v.size)}
-                />
-              ))}
+              {decorGroup.map(v => {
+                const isActive = isGardenFriend
+                  ? v.routeSize === activeRouteSize
+                  : v.src === (d.variantSrc || decorGroup[0].src)
+                return (
+                  <div
+                    key={v.label}
+                    className={`colour-swatch${isActive ? ' selected' : ''}`}
+                    style={isGardenFriend
+                      ? { background: v.colour, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13, color: '#2d6a2d' }
+                      : { background: v.colour }
+                    }
+                    title={isGardenFriend ? `${v.label} Route` : v.subtitle}
+                    onClick={() => onPlantVariantChange?.(v.src, v.size, v.routeSize)}
+                  >{isGardenFriend ? v.label : null}</div>
+                )
+              })}
             </div>
             <div className="panel-sep" />
             <div style={{ display: 'flex', gap: 4 }}>

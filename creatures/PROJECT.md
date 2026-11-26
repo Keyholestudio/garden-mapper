@@ -147,6 +147,33 @@ All sheets: horizontal layout, `64×64` per frame, transparent PNG, magenta-free
 
 ---
 
+## Creature Naming & Branding
+
+### Bumblebee — Character Names (Phase 1 variants)
+
+| Variant | Name | Subtitle |
+|---------|------|----------|
+| Classic yellow & black | **Clover** | *Follows the flowers, finds the fun* |
+| Rusty/orange tones | **Ember** | *Warm as the garden in July* |
+| Paler/white banding | **Frost** | *Cool, calm, and very busy* |
+| Darker/melanistic | **Dusk** | *Prefers the shady corners* |
+| Bright/golden | **Goldie** | *Sun-chaser. Pollen hoarder.* |
+| Tiny/smaller variant | **Pip** | *Small bee, big opinions* |
+
+### General Creature Name Candidates (broader pool)
+
+| Name | Subtitle |
+|------|----------|
+| **Bumbler** | *Your garden's fuzzy explorer* |
+| **Buzzy** | *The world's busiest gardener* |
+| **The Fuzz** | *Always on pollen patrol* |
+| **Velvet** | *A bumblebee of distinction* |
+| **Clover** | *Follows the flowers, finds the fun* |
+
+**Naming rationale:** Character names instead of generic labels ("Add Clover" vs "Add a Bumblebee") create personality, marketing hooks, and something worth sharing. Each colour picker variant gets its own name + subtitle — same creature, different personality.
+
+---
+
 ## Notes & Decisions Log
 
 - **2026-11-06:** Project created. Research complete. Architecture decided: Konva.Sprite + Konva.Animation + plain JS FSM. Monetization: Garden Life Pack as one-time IAP, gated via `hasCreaturePack` flag in Supabase.

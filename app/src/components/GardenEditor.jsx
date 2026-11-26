@@ -30,6 +30,7 @@ import { drawRockBorders, buildRockBorderGroup, drawPicketFences, buildPicketFen
 import { useBreakpoint } from '../hooks/useBreakpoint'
 import { useRecentPlants } from '../hooks/useRecentPlants'
 import { useAudio } from '../hooks/useAudio'
+import { useCreatures } from '../hooks/useCreatures'
 import LogoBar        from './LogoBar'
 import BottomBar      from './BottomBar'
 import PlantTray      from './PlantTray'
@@ -69,6 +70,11 @@ const placeInZone = (group, family, layer) => {
   }
   // Tag the group for zone lookups (avoids needing to reach into plantDataRef)
   group._family = family
+}
+
+// Module-level Garden Friends catalog (must be outside component to avoid TDZ in useCallback)
+const GARDEN_FRIENDS_CATALOG = {
+  'bumbler': { key: 'bumbler', label: 'Bumbler', family: 'Garden Friend', size: 'BEE', decorGroup: 'bumbler', src: '/creatures/bee/Bee-Up-Right.png' },
 }
 
 export default function GardenEditor() {
@@ -160,6 +166,29 @@ export default function GardenEditor() {
 
   // ── Audio ──
   const audio = useAudio({ isSubscribed })
+
+  // ── Creatures ──
+  // Garden Friends animate on plantLayer — no separate layer needed
+  const { notifyCreaturePlaced, notifyCreatureRemoved, ensureAnimation, creatureStateRef } = useCreatures(stageRef, layersRef, state.plantDataRef)
+  const CREATURE_IDS = new Set(['bumbler'])
+  // Garden Friends tap — arm pendingPlantRef directly (like plant click-to-place).
+  // Do NOT change currentMode — that would navigate the user to the Decor panel.
+  const handlePathSubTool = useCallback((id) => {
+    if (id && CREATURE_IDS.has(id)) {
+      const entry = GARDEN_FRIENDS_CATALOG[id]
+      if (!entry) return
+      pendingPlantRef.current = null
+      const img = new Image()
+      img.onload = () => { pendingPlantRef.current = { ...entry, _img: img } }
+      img.onerror = () => console.warn('[Garden Friends] Image not found:', entry.src)
+      img.src = stickerSrc(entry.src)
+      state.setPathSubTool(null)
+      // Stay in 'paths' mode so the Garden Friends panel stays visible
+      // handleCanvasClick will place and return to select
+    } else {
+      state.setPathSubTool(id)
+    }
+  }, [state.setPathSubTool])
 
   const [subscribeModalOpen, setSubscribeModalOpen] = useState(false)
   const [accountModalOpen, setAccountModalOpen] = useState(false)
@@ -405,6 +434,52 @@ export default function GardenEditor() {
 
   // Keep lassoModeRef in sync for event handler closures
   useEffect(() => { lassoModeRef.current = lassoMode }, [lassoMode])
+
+  // ── Garden Friend anchor indicator ───────────────────────────────────────────────
+  // Helper: draw/update the crosshair at (ax, ay). Called on select + after drag.
+  const drawCreatureAnchor = useCallback((ax, ay) => {
+    const { uiLayer } = layersRef.current
+    if (!uiLayer) return
+    uiLayer.find('#__creatureAnchor').forEach(n => n.destroy())
+    const R = 10
+    uiLayer.add(
+      new Konva.Line({ id: '__creatureAnchor', points: [ax - R - 4, ay, ax + R + 4, ay], stroke: '#FDD835', strokeWidth: 1, listening: false }),
+      new Konva.Line({ id: '__creatureAnchor', points: [ax, ay - R - 4, ax, ay + R + 4], stroke: '#FDD835', strokeWidth: 1, listening: false }),
+      new Konva.Circle({ id: '__creatureAnchor', x: ax, y: ay, radius: R, stroke: '#FDD835', strokeWidth: 1.5, dash: [3,3], listening: false }),
+      new Konva.Circle({ id: '__creatureAnchor', x: ax, y: ay, radius: 3,  fill: '#FDD835', listening: false }),
+    )
+    uiLayer.batchDraw()
+  }, [])
+
+  const clearCreatureAnchor = useCallback(() => {
+    const { uiLayer } = layersRef.current
+    if (!uiLayer) return
+    uiLayer.find('#__creatureAnchor').forEach(n => n.destroy())
+    uiLayer.batchDraw()
+  }, [])
+
+  // Show anchor when a Garden Friend is selected; clear when deselected
+  useEffect(() => {
+    const sel = state.selectedPlant
+    if (!sel) { clearCreatureAnchor(); return }
+    const d = state.plantDataRef.current[sel.id]
+    if (!d || d.family !== 'Garden Friend') { clearCreatureAnchor(); return }
+    // Read from creatureStateRef — this is the true path centroid, not the bee's live position
+    const s = creatureStateRef.current[sel.id]
+    if (s?.anchorX != null) {
+      drawCreatureAnchor(s.anchorX, s.anchorY)
+    } else {
+      // Fallback if animation hasn't initialised yet (freshly placed bee)
+      // Wait one frame so the animation loop can set anchorX/Y first
+      requestAnimationFrame(() => {
+        const s2 = creatureStateRef.current[sel.id]
+        const ax = s2?.anchorX ?? (sel.group.x() + (sel.group.width() || 15) / 2)
+        const ay = s2?.anchorY ?? (sel.group.y() + (sel.group.height() || 15) / 2)
+        drawCreatureAnchor(ax, ay)
+      })
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.selectedPlant, stageReady])
 
   // Redraws highlight rects on uiLayer whenever multiSelection changes
   const multiHighlightRef = useRef([])
@@ -1046,6 +1121,8 @@ export default function GardenEditor() {
     if (newId) {
       const sfxName = entry.family === 'decor' ? 'decor-place' : 'plant-place'
       audio.playSfx(sfxName)
+      // If this is a Garden Friend, start the animation loop
+      if (entry.family === 'Garden Friend') notifyCreaturePlaced()
       const group = plantLayer.findOne('#' + newId)
       if (group) placeInZone(group, entry.family || '', plantLayer)
       state.pushUndo(() => {
@@ -1106,7 +1183,20 @@ export default function GardenEditor() {
       })
     }
     // Auto-save on any drag or resize completing - catches all shapes without per-shape wiring
-    stage.on('dragend', () => triggerAutoSave())
+    stage.on('dragend', () => {
+      triggerAutoSave()
+      // After dragend, wait one animation frame so useCreatures can recompute anchorX/Y,
+      // then draw the crosshair at the true new path centroid
+      const sel = state.selectedPlant
+      if (!sel) return
+      const d = state.plantDataRef.current[sel?.id]
+      if (!d || d.family !== 'Garden Friend') return
+      requestAnimationFrame(() => {
+        const s = creatureStateRef.current[sel.id]
+        if (!s) return
+        drawCreatureAnchor(s.anchorX, s.anchorY)
+      })
+    })
     stage.on('transformend', () => triggerAutoSave())
     // Track pan drag state so handleCanvasClick can suppress clearSelection on click-after-pan.
     // Only set true if the mouse actually moved during the pan (not a stationary click).
@@ -1777,11 +1867,13 @@ export default function GardenEditor() {
     triggerAutoSave()
   }
 
-  const handlePlantVariantChange = (variantSrc, newSize) => {
+  const handlePlantVariantChange = (variantSrc, newSize, routeSize) => {
     const sel = state.selectedPlant; if (!sel) return
     const d = state.plantDataRef.current[sel.id]
     // null = default swatch selected - clear variantSrc, resolve to base catalog src
     d.variantSrc = variantSrc || null
+    // Garden Friends: store route size so useCreatures picks the right path
+    if (routeSize) d.creaturePathSize = routeSize
     const baseSrc = PLANT_CATALOG.find(p => p.key === d.key)?.src || d.src
     const resolvedSrc = stickerSrc(variantSrc || baseSrc)
     const img = new window.Image()
@@ -1992,6 +2084,8 @@ export default function GardenEditor() {
     // Apply season opacity immediately after load so plants start in correct state
     // (the useEffect on currentSeason won't re-fire since season hasn't changed)
     applySeasonOpacity(layersRef.current.plantLayer)
+    // Start creature animation for any Garden Friends in the loaded garden
+    ensureAnimation()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stageReady, loadedImagesCount])
 
@@ -2591,7 +2685,7 @@ export default function GardenEditor() {
               bedSubTool={state.bedSubTool}     onBedSubTool={state.setBedSubTool}
               fenceSubTool={state.fenceSubTool} onFenceSubTool={state.setFenceSubTool}
               fenceType={state.fenceType}       onFenceType={state.setFenceType}
-              pathSubTool={state.pathSubTool}   onPathSubTool={state.setPathSubTool}
+              pathSubTool={state.pathSubTool}   onPathSubTool={handlePathSubTool}
               buildingSubTool={state.buildingSubTool} onBuildingSubTool={state.setBuildingSubTool}
               waterSubTool={state.waterSubTool} onWaterSubTool={state.setWaterSubTool}
               decorSubTool={state.decorSubTool} onDecorSubTool={state.setDecorSubTool}
@@ -2617,7 +2711,7 @@ export default function GardenEditor() {
           bedSubTool={state.bedSubTool}           onBedSubTool={state.setBedSubTool}
           fenceSubTool={state.fenceSubTool}       onFenceSubTool={state.setFenceSubTool}
           fenceType={state.fenceType}             onFenceType={state.setFenceType}
-          pathSubTool={state.pathSubTool}         onPathSubTool={state.setPathSubTool}
+          pathSubTool={state.pathSubTool}         onPathSubTool={handlePathSubTool}
           buildingSubTool={state.buildingSubTool} onBuildingSubTool={state.setBuildingSubTool}
           waterSubTool={state.waterSubTool}       onWaterSubTool={state.setWaterSubTool}
           decorSubTool={state.decorSubTool}       onDecorSubTool={state.setDecorSubTool}

@@ -94,7 +94,9 @@ export const FENCE_ITEMS = [
 ]
 
 export const PATH_SUBS = [
-  // Garden Friends creatures will be listed here (Phase 1)
+  // Garden Friends route through decorSubTool (family: 'Garden Friend')
+  // id must match DECOR_CATALOG key in GardenEditor
+  { id: 'bumbler', label: 'Bumbler', emoji: '🐝', hint: 'Add Bumbler to your garden' },
 ]
 
 export const BUILD_ITEMS = [

@@ -9,7 +9,7 @@ export const SEASON_NAMES = ['🌸 Spring', '☀️ Summer', '🍂 Fall', '❄�
 export const UNIT_PX = 32
 export const CELL_IN = 3
 export const CELL_PX = 8
-export const SIZE_MAP = { XS: 24, S: 40, M: 64, L: 96, XL: 128, XXL: 160 } // XXL: trees, gazebos, tables
+export const SIZE_MAP = { XS: 24, S: 40, M: 64, L: 96, XL: 128, XXL: 160, BEE: 15 } // BEE: Garden Friends fixed display size
 
 export const BED_COLOURS     = ['#8B6340','#6D4C1F','#C8A96A','#9E9E9E','#BDBDBD','#78909C',
   '#TX:soil-brown']
@@ -311,6 +311,16 @@ export const DECOR_VARIANTS = {
     { label: 'Text Logo',   subtitle: 'Garden Mapper', size: 'M', colour: '#2D6A2D', src: '/stickers/brand_gm-text_M.webp' },
     { label: 'Ornate Logo', subtitle: 'Garden Mapper', size: 'M', colour: '#1A4A1A', src: '/stickers/brand_gm-ornate_M.webp' },
     { label: 'App Icon',    subtitle: 'Garden Mapper', size: 'M', colour: '#4A7C4A', src: '/stickers/brand_gm-badge_M.webp' },
+  ],
+  // ── Garden Friends (creatures) ──────────────────────────────────────────────────────
+  // Each entry = one size variant. Colour swatch shows the size letter.
+  // src points to the creature PNG (static frame used as tray icon + sticker node).
+  // The animation engine (useCreatures) detects family==='Garden Friend' and animates it.
+  bumbler: [
+    // All variants: same display size (BEE=32px). routeSize drives the flight path in useCreatures.
+    { label: 'S', subtitle: 'Bumblebee', size: 'BEE', routeSize: 'S', colour: '#e8f5e9', src: '/creatures/bee/Bee-Up-Right.png' },
+    { label: 'M', subtitle: 'Bumblebee', size: 'BEE', routeSize: 'M', colour: '#c8e6c9', src: '/creatures/bee/Bee-Up-Right.png' },
+    { label: 'L', subtitle: 'Bumblebee', size: 'BEE', routeSize: 'L', colour: '#a5d6a7', src: '/creatures/bee/Bee-Up-Right.png' },
   ],
 }
 

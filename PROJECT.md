@@ -2,6 +2,21 @@
 
 _Last updated: 2026-11-19_
 
+### ✅ Garden Friends — Bumbler Bee (2026-11-26)
+- **Bumbler** fully integrated as Phase 1 Garden Friend. Free for all users, no paywall.
+- Placed like Decor (`family: 'Garden Friend'`). Full panel: Copy, Lock, Drag, Forward/Back, Transparent, Delete.
+- **Route picker:** S (5ft) / M (10ft) / L (20ft) colour swatches labelled with letter + "ROUTE" header
+- **Anchor crosshair:** yellow crosshair on `uiLayer` shows path centroid when bee is selected
+- **Drag to reposition:** drag bee to new spot, route recentres on drop point
+- **Random start:** each bee starts at random point on route — no lockstep on refresh
+- **Coordinate system:** paths stored in FEET in `creatures.js`, multiplied by `UNIT_PX=32` → world pixels
+  - S = 5ft = 160px | M = 10ft = 320px | L = 20ft = 640px
+  - Bee display: 15px, speed 22px/s (~0.69 ft/s), wingFps 5
+- **All 3 paths recorded by Rob** 2026-11-26 and stored in `src/data/creatures.js`
+- **Key files:** `src/data/creatures.js`, `src/hooks/useCreatures.js`, `app/public/creatures/bee/`
+- Changes on dev (localhost:5200). Not yet committed or pushed.
+- **AAB v3 (~Dec 9):** include Garden Friends with other Nov 26 fixes
+
 ### 🔄 Creature System — Bee Animation (2026-11-25)
 - Proof of concept complete at localhost:9000 (`creature-test.html`)
 - 8 bee frames processed (white BG removed) → `creature-bees/transparent/`

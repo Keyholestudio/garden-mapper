@@ -13,6 +13,7 @@ _Changes deployed to web + debug APK. Held back from Play Store during Closed Te
 | Audio fix: AudioContext unlocked synchronously on first gesture (Android WebView) | `9bfb1af` | ⏳ AAB v3 |
 | Tray restructure: Fences→Borders, Paths→Borders submenu, Garden Friends category added | `2019acc` | ⏳ AAB v3 |
 | fix(paths): open-line shape restored + brick texture applied on placement after Borders restructure | `b7e5798` | ⏳ AAB v3 |
+| fix(paths): undo now removes texture wrapper group (ptxg_) not just bare line | `989d066` | ⏳ AAB v3 |
 
 ---
 

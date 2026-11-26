@@ -82,6 +82,7 @@ export default function GardenCanvas({
     const stage = new Konva.Stage({ container: wrap, width: W, height: H })
     stageRef.current = stage
 
+    // Layers (order matters: grid → structs → plants → creatures → ui)
     // Layers (order matters: grid → structs → plants → ui)
     const gridLayer   = new Konva.Layer()
     const structLayer = new Konva.Layer()
