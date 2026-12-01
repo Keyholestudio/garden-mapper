@@ -342,12 +342,18 @@ export function useDrawTools({
         const cx = waterStartRef.current.x, cy = waterStartRef.current.y
         waterStartRef.current = null
         if (r >= 5) {
-          addCircleStruct({
+          const circId = addCircleStruct({
             cx, cy, radius: r,
             structIdCtr: s.structIdCtr, structDataRef: s.structDataRef,
             snapCell: snapCellRef.current, showGrid: s.showGrid,
             structLayer, onSelect: onStructSelect, onModeChange, onEnterEdit,
           })
+          if (circId && onPushUndo) {
+            onPushUndo(() => {
+              const sh = structLayer.findOne('#' + circId)
+              if (sh) { sh.destroy(); delete s.structDataRef.current[circId]; structLayer.batchDraw() }
+            })
+          }
         }
         return
       }
