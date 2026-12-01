@@ -10,10 +10,13 @@ export default function SetupOverlay({
   // Local string state for dimension inputs — avoids controlled-input flicker on delete
   const [wStr, setWStr] = useState(String(gardenW))
   const [hStr, setHStr] = useState(String(gardenH))
+  const [dimErr, setDimErr] = useState(false)
 
   const handleStart = () => {
-    const w = parseFloat(wStr) || 60
-    const h = parseFloat(hStr) || 40
+    const w = parseFloat(wStr)
+    const h = parseFloat(hStr)
+    if (!(w >= 1) || !(h >= 1)) { setDimErr(true); return }
+    setDimErr(false)
     onSetGardenW(w)
     onSetGardenH(h)
     onStart(gardenName, w, h, gardenUnit)
@@ -53,19 +56,22 @@ export default function SetupOverlay({
           <label>Size <span className="field-hint">(width × depth in {gardenUnit === 'ft' ? 'ft' : 'm'})</span></label>
           <div className="dims-row">
             <input
-              type="number" min="5" max="500"
+              type="number" min="1" max="500"
+              className={dimErr && !(parseFloat(wStr) >= 1) ? 'dim-input--error' : ''}
               value={wStr}
-              onChange={e => setWStr(e.target.value)}
-              onBlur={() => { const v = parseFloat(wStr); if (v >= 5) onSetGardenW(v); else setWStr('60') }}
+              onChange={e => { setWStr(e.target.value); setDimErr(false) }}
+              onBlur={() => { const v = parseFloat(wStr); if (v >= 5) onSetGardenW(v) }}
             />
             <span>×</span>
             <input
-              type="number" min="5" max="500"
+              type="number" min="1" max="500"
+              className={dimErr && !(parseFloat(hStr) >= 1) ? 'dim-input--error' : ''}
               value={hStr}
-              onChange={e => setHStr(e.target.value)}
-              onBlur={() => { const v = parseFloat(hStr); if (v >= 5) onSetGardenH(v); else setHStr('40') }}
+              onChange={e => { setHStr(e.target.value); setDimErr(false) }}
+              onBlur={() => { const v = parseFloat(hStr); if (v >= 5) onSetGardenH(v) }}
             />
           </div>
+          {dimErr && <div className="dim-error">⚠️ Must be greater than zero</div>}
         </div>
 
         <button className="btn-start" onClick={handleStart}>

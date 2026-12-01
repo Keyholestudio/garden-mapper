@@ -34,6 +34,7 @@ export default function GardenSwitcher({
   const [editingDimsIdx, setEditingDimsIdx] = useState(null)
   const [editingW, setEditingW] = useState('')
   const [editingH, setEditingH] = useState('')
+  const [resizeDimErr, setResizeDimErr] = useState(false)
 
   useEffect(() => {
     if (open) {
@@ -112,13 +113,15 @@ export default function GardenSwitcher({
     setEditingNameIdx(null)
   }
   const commitResize = (i) => {
-    const w = parseInt(editingW, 10)
-    const h = parseInt(editingH, 10)
-    if (w > 0 && h > 0 && (w !== gardens[i]?.w || h !== gardens[i]?.h)) {
+    const w = parseFloat(editingW)
+    const h = parseFloat(editingH)
+    if (!(w > 0) || !(h > 0)) { setResizeDimErr(true); return }
+    setResizeDimErr(false)
+    if (w !== gardens[i]?.w || h !== gardens[i]?.h) {
       const updated = [...gardens]
-      updated[i] = { ...updated[i], w, h }
+      updated[i] = { ...updated[i], w: Math.round(w), h: Math.round(h) }
       setGardens(updated)
-      onResizeGarden?.(i, w, h)
+      onResizeGarden?.(i, Math.round(w), Math.round(h))
     }
     setEditingDimsIdx(null)
   }
@@ -184,22 +187,22 @@ export default function GardenSwitcher({
                 {!isDream(g) && editingDimsIdx === i ? (
                   <span className="switcher-dims-edit">
                     <input
-                      className="switcher-dim-input"
+                      className={`switcher-dim-input${resizeDimErr && !(parseFloat(editingW) > 0) ? ' dim-input--error' : ''}`}
                       type="number" min="1" max="999"
                       value={editingW}
-                      onChange={e => setEditingW(e.target.value)}
-                      onKeyDown={e => { if (e.key === 'Enter') commitResize(i); if (e.key === 'Escape') setEditingDimsIdx(null) }}
+                      onChange={e => { setEditingW(e.target.value); setResizeDimErr(false) }}
+                      onKeyDown={e => { if (e.key === 'Enter') commitResize(i); if (e.key === 'Escape') { setEditingDimsIdx(null); setResizeDimErr(false) } }}
                     />
                     <span className="switcher-dim-sep">×</span>
                     <input
-                      className="switcher-dim-input"
+                      className={`switcher-dim-input${resizeDimErr && !(parseFloat(editingH) > 0) ? ' dim-input--error' : ''}`}
                       type="number" min="1" max="999"
                       value={editingH}
-                      onChange={e => setEditingH(e.target.value)}
-                      onBlur={() => commitResize(i)}
-                      onKeyDown={e => { if (e.key === 'Enter') commitResize(i); if (e.key === 'Escape') setEditingDimsIdx(null) }}
+                      onChange={e => { setEditingH(e.target.value); setResizeDimErr(false) }}
+                      onKeyDown={e => { if (e.key === 'Enter') commitResize(i); if (e.key === 'Escape') { setEditingDimsIdx(null); setResizeDimErr(false) } }}
                     />
                     <span className="switcher-dim-unit">{g.unit}</span>
+                    {resizeDimErr && <span className="dim-error switcher-dim-error">⚠️ &gt;0</span>}
                   </span>
                 ) : (
                   <span

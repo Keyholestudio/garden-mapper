@@ -32,6 +32,69 @@ const TYPE_COLOURS = {
   'underground-electrical': ELEC_COLOURS, 'underground-plumbing': PLUMB_COLOURS,
 }
 
+// ── Mobile dimension sub-panels (with validation) ────────────────────────────
+function MobileDimRectPanel({ gardenUnit, shape, pxPerUnit, onDimRectApply }) {
+  const [wVal, setWVal] = useState(() => String(Math.round(shape.width() / pxPerUnit * 10) / 10))
+  const [hVal, setHVal] = useState(() => String(Math.round(shape.height() / pxPerUnit * 10) / 10))
+  const [err, setErr] = useState(false)
+  useEffect(() => {
+    setWVal(String(Math.round(shape.width() / pxPerUnit * 10) / 10))
+    setHVal(String(Math.round(shape.height() / pxPerUnit * 10) / 10))
+    setErr(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shape])
+  const w = parseFloat(wVal), h = parseFloat(hVal)
+  const invalid = !(w > 0) || !(h > 0)
+  const handleApply = () => {
+    if (invalid) { setErr(true); return }
+    setErr(false)
+    onDimRectApply?.(w, h)
+  }
+  return (
+    <>
+      <div className="mobile-edit-label">DIMENSIONS ({gardenUnit})</div>
+      <div className="mobile-edit-dims">
+        <input type="number" className={`mobile-edit-dim-input${err && !(w > 0) ? ' dim-input--error' : ''}`}
+          placeholder="W" value={wVal}
+          onChange={e => { setWVal(e.target.value); setErr(false) }} />
+        <span>×</span>
+        <input type="number" className={`mobile-edit-dim-input${err && !(h > 0) ? ' dim-input--error' : ''}`}
+          placeholder="H" value={hVal}
+          onChange={e => { setHVal(e.target.value); setErr(false) }} />
+      </div>
+      {err && <div className="dim-error">⚠️ Must be greater than zero</div>}
+      <button className="mobile-edit-btn full" onClick={handleApply}>Apply Dimensions</button>
+    </>
+  )
+}
+
+function MobileDimCirclePanel({ gardenUnit, shape, pxPerUnit, onDimCircleApply }) {
+  const [dVal, setDVal] = useState(() => String(Math.round(shape.radius() * 2 / pxPerUnit * 10) / 10))
+  const [err, setErr] = useState(false)
+  useEffect(() => {
+    setDVal(String(Math.round(shape.radius() * 2 / pxPerUnit * 10) / 10))
+    setErr(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shape])
+  const dv = parseFloat(dVal)
+  const invalid = !(dv > 0)
+  const handleApply = () => {
+    if (invalid) { setErr(true); return }
+    setErr(false)
+    onDimCircleApply?.(dv)
+  }
+  return (
+    <>
+      <div className="mobile-edit-label">DIAMETER ({gardenUnit})</div>
+      <input type="number" className={`mobile-edit-dim-input${err ? ' dim-input--error' : ''}`}
+        placeholder="Ø" value={dVal}
+        onChange={e => { setDVal(e.target.value); setErr(false) }} />
+      {err && <div className="dim-error">⚠️ Must be greater than zero</div>}
+      <button className="mobile-edit-btn full" onClick={handleApply}>Apply Diameter</button>
+    </>
+  )
+}
+
 export default function MobileSheet({
   loadedImages, onPlantClick,
   // Lazy pack support
@@ -851,33 +914,21 @@ export default function MobileSheet({
         )}
 
         {showDimRect && (
-          <>
-            <div className="mobile-edit-label">DIMENSIONS ({gardenUnit})</div>
-            <div className="mobile-edit-dims">
-              <input id="mdim-rect-w" type="number" className="mobile-edit-dim-input"
-                placeholder="W" defaultValue={Math.round(shape.width() / pxPerUnit * 10)/10} />
-              <span>×</span>
-              <input id="mdim-rect-h" type="number" className="mobile-edit-dim-input"
-                placeholder="H" defaultValue={Math.round(shape.height() / pxPerUnit * 10)/10} />
-            </div>
-            <button className="mobile-edit-btn full" onClick={() => {
-              const w = parseFloat(document.getElementById('mdim-rect-w')?.value)
-              const h = parseFloat(document.getElementById('mdim-rect-h')?.value)
-              if (w > 0 && h > 0) onDimRectApply?.(w, h)
-            }}>Apply Dimensions</button>
-          </>
+          <MobileDimRectPanel
+            gardenUnit={gardenUnit}
+            shape={shape}
+            pxPerUnit={pxPerUnit}
+            onDimRectApply={onDimRectApply}
+          />
         )}
 
         {showDimCircle && (
-          <>
-            <div className="mobile-edit-label">DIAMETER ({gardenUnit})</div>
-            <input id="mdim-circle-d" type="number" className="mobile-edit-dim-input"
-              placeholder="Ø" defaultValue={Math.round(shape.radius() * 2 / pxPerUnit * 10)/10} />
-            <button className="mobile-edit-btn full" onClick={() => {
-              const dv = parseFloat(document.getElementById('mdim-circle-d')?.value)
-              if (dv > 0) onDimCircleApply?.(dv)
-            }}>Apply Diameter</button>
-          </>
+          <MobileDimCirclePanel
+            gardenUnit={gardenUnit}
+            shape={shape}
+            pxPerUnit={pxPerUnit}
+            onDimCircleApply={onDimCircleApply}
+          />
         )}
 
         {isLine && (

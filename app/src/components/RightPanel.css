@@ -142,6 +142,11 @@
   font-size: 12px; font-family: inherit; outline: none;
 }
 .dim-input:focus { border-color: #558B2F; }
+.dim-input--error { border-color: #e53935 !important; background: #fff8f8; }
+.dim-error {
+  font-size: 10px; color: #c62828;
+  margin: 2px 0 0; line-height: 1.3;
+}
 
 .season-checks { display: flex; flex-direction: column; gap: 3px; }
 .season-checks label { font-size: 11px; color: #444; display: flex; align-items: center; gap: 5px; cursor: pointer; }

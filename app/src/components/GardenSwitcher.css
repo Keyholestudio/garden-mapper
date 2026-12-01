@@ -301,6 +301,11 @@
   color: #aaa;
   margin-left: 1px;
 }
+.switcher-dim-input.dim-input--error { border-color: #e53935 !important; background: #fff8f8; }
+.switcher-dim-error {
+  font-size: 10px; color: #c62828;
+  white-space: nowrap; margin-left: 2px;
+}
 
 .btn-new {
   background: #E8F5E9;

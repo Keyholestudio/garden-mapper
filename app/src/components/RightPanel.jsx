@@ -3,6 +3,7 @@
 // Phase 7 (June 1): toolbar integrated into idle panel state
 // Phase 7 (June 1 1B): ToolMenu extracted to toolMenuData.js (shared with MobileSheet)
 
+import { useState, useEffect } from 'react'
 import Konva from 'konva'
 import { ToolMenu } from './toolMenuData.jsx'
 import {
@@ -31,6 +32,70 @@ const TYPE_COLOURS = {
 }
 
 // ToolMenu is imported from toolMenuData.js
+
+// ── Dimension sub-panels (with validation) ──────────────────────────────────
+function DimRectPanel({ gardenUnit, shape, pxPerUnit, onDimRectApply, extraButton }) {
+  const [wVal, setWVal] = useState(() => String(Math.round(shape.width() / pxPerUnit * 10) / 10))
+  const [hVal, setHVal] = useState(() => String(Math.round(shape.height() / pxPerUnit * 10) / 10))
+  const [err, setErr] = useState(false)
+  useEffect(() => {
+    setWVal(String(Math.round(shape.width() / pxPerUnit * 10) / 10))
+    setHVal(String(Math.round(shape.height() / pxPerUnit * 10) / 10))
+    setErr(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shape])
+  const w = parseFloat(wVal), h = parseFloat(hVal)
+  const invalid = !(w > 0) || !(h > 0)
+  const handleApply = () => {
+    if (invalid) { setErr(true); return }
+    setErr(false)
+    onDimRectApply?.(w, h)
+  }
+  return (
+    <>
+      <div className="panel-title">DIMENSIONS ({gardenUnit})</div>
+      <div style={{ display:'flex', gap:4, alignItems:'center' }}>
+        <input type="number" className={`dim-input${err && !(w > 0) ? ' dim-input--error' : ''}`}
+          placeholder="W" value={wVal}
+          onChange={e => { setWVal(e.target.value); setErr(false) }} />
+        <span>×</span>
+        <input type="number" className={`dim-input${err && !(h > 0) ? ' dim-input--error' : ''}`}
+          placeholder="H" value={hVal}
+          onChange={e => { setHVal(e.target.value); setErr(false) }} />
+      </div>
+      {err && <div className="dim-error">⚠️ Must be greater than zero</div>}
+      <button className="btn-panel" onClick={handleApply}>Apply Dimensions</button>
+      {extraButton}
+    </>
+  )
+}
+
+function DimCirclePanel({ gardenUnit, shape, pxPerUnit, onDimCircleApply }) {
+  const [dVal, setDVal] = useState(() => String(Math.round(shape.radius() * 2 / pxPerUnit * 10) / 10))
+  const [err, setErr] = useState(false)
+  useEffect(() => {
+    setDVal(String(Math.round(shape.radius() * 2 / pxPerUnit * 10) / 10))
+    setErr(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shape])
+  const dv = parseFloat(dVal)
+  const invalid = !(dv > 0)
+  const handleApply = () => {
+    if (invalid) { setErr(true); return }
+    setErr(false)
+    onDimCircleApply?.(dv)
+  }
+  return (
+    <>
+      <div className="panel-title">DIAMETER ({gardenUnit})</div>
+      <input type="number" className={`dim-input${err ? ' dim-input--error' : ''}`}
+        placeholder="Ø" value={dVal}
+        onChange={e => { setDVal(e.target.value); setErr(false) }} />
+      {err && <div className="dim-error">⚠️ Must be greater than zero</div>}
+      <button className="btn-panel" onClick={handleApply}>Apply Diameter</button>
+    </>
+  )
+}
 
 // ── Main RightPanel export ────────────────────────────────────────────────────
 export default function RightPanel({
@@ -589,36 +654,24 @@ export default function RightPanel({
           )}
 
           {showDimRect && (
-            <>
-              <div className="panel-title">DIMENSIONS ({gardenUnit})</div>
-              <div style={{ display:'flex', gap:4, alignItems:'center' }}>
-                <input id="dim-rect-w" type="number" className="dim-input"
-                  placeholder="W" defaultValue={Math.round(shape.width() / pxPerUnit * 10)/10} />
-                <span>×</span>
-                <input id="dim-rect-h" type="number" className="dim-input"
-                  placeholder="H" defaultValue={Math.round(shape.height() / pxPerUnit * 10)/10} />
-              </div>
-              <button className="btn-panel" onClick={() => {
-                const w = parseFloat(document.getElementById('dim-rect-w')?.value)
-                const h = parseFloat(document.getElementById('dim-rect-h')?.value)
-                if (w > 0 && h > 0) onDimRectApply?.(w, h)
-              }}>Apply Dimensions</button>
-              {d.type === 'building' && TEXTURE_MAP[d.colour]?.roofStrip && (
-                <button className="btn-panel" onClick={() => onRoofRotate?.()}>⟳ Rotate</button>
-              )}
-            </>
+            <DimRectPanel
+              gardenUnit={gardenUnit}
+              shape={shape}
+              pxPerUnit={pxPerUnit}
+              onDimRectApply={onDimRectApply}
+              extraButton={d.type === 'building' && TEXTURE_MAP[d.colour]?.roofStrip
+                ? <button className="btn-panel" onClick={() => onRoofRotate?.()}>⟳ Rotate</button>
+                : null}
+            />
           )}
 
           {showDimCircle && (
-            <>
-              <div className="panel-title">DIAMETER ({gardenUnit})</div>
-              <input id="dim-circle-d" type="number" className="dim-input"
-                placeholder="Ø" defaultValue={Math.round(shape.radius() * 2 / pxPerUnit * 10)/10} />
-              <button className="btn-panel" onClick={() => {
-                const d = parseFloat(document.getElementById('dim-circle-d')?.value)
-                if (d > 0) onDimCircleApply?.(d)
-              }}>Apply Diameter</button>
-            </>
+            <DimCirclePanel
+              gardenUnit={gardenUnit}
+              shape={shape}
+              pxPerUnit={pxPerUnit}
+              onDimCircleApply={onDimCircleApply}
+            />
           )}
 
           {!isCircle && !isGroup && !isRectType && !d.locked && (
