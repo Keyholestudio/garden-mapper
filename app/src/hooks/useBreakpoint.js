@@ -22,9 +22,15 @@ function getBreakpoint(w) {
 
 export function useBreakpoint() {
   const [breakpoint, setBreakpoint] = useState(() => getBreakpoint(window.innerWidth))
+  const [isLandscapeMobile, setIsLandscapeMobile] = useState(
+    () => window.innerWidth >= MOBILE_MAX && window.innerHeight < 500
+  )
 
   useEffect(() => {
-    const handler = () => setBreakpoint(getBreakpoint(window.innerWidth))
+    const handler = () => {
+      setBreakpoint(getBreakpoint(window.innerWidth))
+      setIsLandscapeMobile(window.innerWidth >= MOBILE_MAX && window.innerHeight < 500)
+    }
     window.addEventListener('resize', handler)
     return () => window.removeEventListener('resize', handler)
   }, [])
@@ -34,5 +40,6 @@ export function useBreakpoint() {
     isMobile:  breakpoint === 'mobile',
     isTablet:  breakpoint === 'tablet',
     isDesktop: breakpoint === 'desktop',
+    isLandscapeMobile,
   }
 }

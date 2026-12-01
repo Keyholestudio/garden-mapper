@@ -27,6 +27,7 @@ export default function LogoBar({
   onSave, onOpenSwitcher, onExport, saveFlash,
   scaleLabel,
   isMobile,
+  isLandscapeMobile,
   onOpenSwitcherMobile,
   user,
   onSignIn,
@@ -41,8 +42,8 @@ export default function LogoBar({
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
-  // Mobile: logo + season cycle button (left) + save + profile menu (right)
-  if (isMobile) {
+  // Mobile (portrait or landscape): season cycle button (left) + save + profile menu (right)
+  if (isMobile || isLandscapeMobile) {
     const cycleSeason = () => onSeasonChange?.((currentSeason + 1) % 4)
 
     return (

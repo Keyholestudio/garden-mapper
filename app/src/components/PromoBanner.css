@@ -37,3 +37,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Hide promo banner in landscape mobile — not enough vertical space */
+@media (max-height: 500px) and (orientation: landscape) {
+  .promo-banner { display: none; }
+}

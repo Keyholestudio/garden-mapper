@@ -79,7 +79,7 @@ const GARDEN_FRIENDS_CATALOG = {
 
 export default function GardenEditor() {
   const state = useGardenState()
-  const { isMobile, isTablet, isDesktop, breakpoint } = useBreakpoint()
+  const { isMobile, isTablet, isDesktop, breakpoint, isLandscapeMobile } = useBreakpoint()
 
   // Controlled season visibility state — resets from plantDataRef when selection changes
   const [selectedSeasons, setSelectedSeasons] = useState(['spring','summer','fall','winter'])
@@ -2434,6 +2434,7 @@ export default function GardenEditor() {
         saveFlash={saveFlash}
         scaleLabel={scaleLabel}
         isMobile={isMobile}
+        isLandscapeMobile={isLandscapeMobile}
         user={user}
         onSignIn={signInWithGoogle}
         onOpenSignIn={() => setSignInModalOpen(true)}
@@ -2839,8 +2840,8 @@ export default function GardenEditor() {
         />}
       </div>
 
-      {/* Season slider (desktop/tablet only - mobile uses MobileSheet) */}
-      {!isMobile && (
+      {/* Season slider (desktop/tablet only - mobile uses MobileSheet; hidden in landscape mobile) */}
+      {!isMobile && !isLandscapeMobile && (
         <BottomBar
           currentSeason={state.currentSeason} onSeasonChange={state.setCurrentSeason}
           isMobile={false}
