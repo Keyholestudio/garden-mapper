@@ -20,6 +20,7 @@
     "@capacitor/browser": "^8.0.3",
     "@capacitor/cli": "^8.4.0",
     "@capacitor/core": "^8.4.0",
+    "@capacitor/filesystem": "^8.1.6",
     "@revenuecat/purchases-capacitor": "^13.2.2",
     "@revenuecat/purchases-typescript-internal": "^18.21.1",
     "@stripe/stripe-js": "^9.10.0",

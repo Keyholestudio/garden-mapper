@@ -1,8 +1,24 @@
 // exportUtils.js — PDF export for Garden Mapper
 // Renders garden canvas with numbered plant callouts + legend table
 // Uses jsPDF for PDF generation, Konva stage.toDataURL() for canvas capture
+// On Android (Capacitor): saves via @capacitor/filesystem to Downloads folder
 
 import { jsPDF } from 'jspdf'
+import { Filesystem, Directory } from '@capacitor/filesystem'
+
+// ── Android save helper ───────────────────────────────────────────────────────
+// Saves base64 PDF to Downloads, returns the saved URI
+async function saveToAndroidDownloads(base64Data, filename) {
+  // Strip the data URI prefix if present
+  const b64 = base64Data.replace(/^data:[^;]+;base64,/, '')
+  const result = await Filesystem.writeFile({
+    path: filename,
+    data: b64,
+    directory: Directory.Documents,
+    recursive: true,
+  })
+  return result.uri
+}
 
 // jsPDF letter page in pts: 612 × 792
 const MARGIN   = 18    // ~0.25" margins
@@ -100,8 +116,9 @@ export async function renderExportCanvas(stage, plantLayer, plantDataRef, propBo
     ctx.lineWidth   = Math.max(2, r * 0.14)
     ctx.stroke()
 
-    // Number — centered
-    const fontSize = Math.max(10, Math.min(18, r * 1.05))
+    // Number — centered; shrink font for 3-digit numbers
+    const baseFontSize = Math.max(10, Math.min(18, r * 1.05))
+    const fontSize = num >= 100 ? baseFontSize * 0.72 : num >= 10 ? baseFontSize * 0.88 : baseFontSize
     ctx.save()
     ctx.font         = `bold ${fontSize}px sans-serif`
     ctx.fillStyle    = '#11502A'
@@ -175,7 +192,8 @@ function addLegend(doc, legend, pageW, pageH) {
     // Number — jsPDF centers text horizontally with align:'center'
     // Vertical: jsPDF text y is the baseline. To visually center in circle,
     // offset up by ~35% of font size (empirically correct for helvetica)
-    const numFontSize = 6
+    // Scale font down for 3-digit numbers so they fit inside the circle
+    const numFontSize = item.num >= 100 ? 4.5 : 6
     doc.setFontSize(numFontSize)
     doc.setFont('helvetica', 'bold')
     doc.setTextColor(17, 80, 42)
@@ -212,7 +230,14 @@ export async function exportOnePage(stage, plantLayer, plantDataRef, propBoundsR
   doc.addPage()
   addLegend(doc, legend, pageW, pageH)
 
-  doc.save(`${gardenName || 'garden'}-plan.pdf`)
+  if (window.Capacitor?.isNativePlatform()) {
+    const filename = `${gardenName || 'garden'}-plan.pdf`
+    const base64 = doc.output('datauristring')
+    const uri = await saveToAndroidDownloads(base64, filename)
+    alert(`Saved to Documents:\n${filename}`)
+  } else {
+    doc.save(`${gardenName || 'garden'}-plan.pdf`)
+  }
 }
 
 // ── 4-Page tiled export ───────────────────────────────────────────────────────
@@ -260,7 +285,14 @@ export async function exportFourPage(stage, plantLayer, plantDataRef, propBounds
   doc.addPage()
   addLegend(doc, legend, pageW, pageH)
 
-  doc.save(`${gardenName || 'garden'}-plan-tiled.pdf`)
+  if (window.Capacitor?.isNativePlatform()) {
+    const filename = `${gardenName || 'garden'}-plan-tiled.pdf`
+    const base64 = doc.output('datauristring')
+    const uri = await saveToAndroidDownloads(base64, filename)
+    alert(`Saved to Documents:\n${filename}`)
+  } else {
+    doc.save(`${gardenName || 'garden'}-plan-tiled.pdf`)
+  }
 }
 
 // ── Helper ────────────────────────────────────────────────────────────────────
