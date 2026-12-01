@@ -63,6 +63,7 @@ function loadImageWithRetry(src, maxRetries = 3, retryDelayMs = 200) {
     let attempt = 0
     const try_ = () => {
       const img = new Image()
+      img.crossOrigin = 'anonymous'  // prevent canvas taint on Android WebView (toDataURL for PDF export)
       img.onload  = () => resolve(img)
       img.onerror = () => {
         attempt++

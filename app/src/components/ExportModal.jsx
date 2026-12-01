@@ -1,4 +1,4 @@
-// ExportModal.jsx — PDF export modal (7.7)
+// ExportModal.jsx - PDF export modal (7.7)
 // Two options: 1-page plan or 4-page tiled print
 import { useState } from 'react'
 import { exportOnePage, exportFourPage } from '../utils/exportUtils'
@@ -22,7 +22,7 @@ export default function ExportModal({ open, onClose, stage, plantLayer, plantDat
       setDone(type)
     } catch (e) {
       console.error('Export failed:', e)
-      alert('Export failed — check browser console for details.')
+      alert('Export failed: ' + (e?.message || String(e)))
     }
     setExporting(null)
   }
@@ -76,7 +76,7 @@ export default function ExportModal({ open, onClose, stage, plantLayer, plantDat
           </div>
 
           <div className="export-note">
-            💡 Plant callouts use numbers — a legend maps each number to the plant name. Same plant type shares one number.
+            💡 Plant callouts use numbers - a legend maps each number to the plant name. Same plant type shares one number.
           </div>
         </div>
 

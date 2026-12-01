@@ -7,8 +7,13 @@ import { jsPDF } from 'jspdf'
 import { Filesystem, Directory } from '@capacitor/filesystem'
 
 // ── Android save helper ───────────────────────────────────────────────────────
-// Saves base64 PDF to Downloads, returns the saved URI
+// Requests storage permission then saves base64 PDF to Documents folder
 async function saveToAndroidDownloads(base64Data, filename) {
+  // Request write permission (required on Android < 10; safe to call on 10+)
+  const perm = await Filesystem.requestPermissions()
+  if (perm.publicStorage !== 'granted') {
+    throw new Error('Storage permission denied')
+  }
   // Strip the data URI prefix if present
   const b64 = base64Data.replace(/^data:[^;]+;base64,/, '')
   const result = await Filesystem.writeFile({
@@ -65,8 +70,13 @@ export async function renderExportCanvas(stage, plantLayer, plantDataRef, propBo
   const worldW = pb.w + pad * 2
   const worldH = pb.h + pad * 2
 
-  // Render at a fixed pixel density (4px per world unit) regardless of screen zoom
-  const EXPORT_SCALE = 4
+  // On Android WebView, stage.toDataURL() throws SecurityError when cross-origin images
+  // are drawn on the canvas without CORS headers (canvas taint). We capture each non-plant
+  // layer cleanly, then manually re-draw plant stickers using fresh CORS-flagged image fetches.
+  const isNative = window.Capacitor?.isNativePlatform()
+
+  // Render at a fixed pixel density — use 1x on Android to stay within WebView memory limits, 4x on web
+  const EXPORT_SCALE = isNative ? 1 : 4
   const outW = Math.round(worldW * EXPORT_SCALE)
   const outH = Math.round(worldH * EXPORT_SCALE)
 
@@ -80,20 +90,70 @@ export async function renderExportCanvas(stage, plantLayer, plantDataRef, propBo
   stage.position({ x: -worldX * EXPORT_SCALE, y: -worldY * EXPORT_SCALE })
   stage.batchDraw()
 
-  const stageDataUrl = stage.toDataURL({ pixelRatio: 1, x: 0, y: 0, width: outW, height: outH })
+  let stageImg
+  if (isNative) {
+    // ── Android path: capture non-plant layers only, then draw plants manually ──
+    // Hide plant layer temporarily so stage capture has no cross-origin images
+    plantLayer.hide()
+    stage.batchDraw()
+    const bgDataUrl = stage.toDataURL({ pixelRatio: 1, x: 0, y: 0, width: outW, height: outH })
+    plantLayer.show()
+    stage.batchDraw()
 
-  // Restore original transform
-  stage.scale({ x: prevScaleX, y: prevScaleY })
-  stage.position({ x: prevX, y: prevY })
-  stage.batchDraw()
+    // Restore transform before async work
+    stage.scale({ x: prevScaleX, y: prevScaleY })
+    stage.position({ x: prevX, y: prevY })
+    stage.batchDraw()
 
-  const stageImg = await loadImage(stageDataUrl)
+    // Build offscreen canvas: bg layers + plants re-drawn with fresh CORS images
+    const bgImg = await loadImage(bgDataUrl)
+    const offscreen = document.createElement('canvas')
+    offscreen.width  = outW
+    offscreen.height = outH
+    const ctx = offscreen.getContext('2d')
+    ctx.drawImage(bgImg, 0, 0, outW, outH)
 
-  const offscreen = document.createElement('canvas')
-  offscreen.width  = outW
-  offscreen.height = outH
-  const ctx = offscreen.getContext('2d')
-  ctx.drawImage(stageImg, 0, 0, outW, outH)
+    // Re-fetch and draw each plant sticker sequentially (not Promise.all) to avoid memory spikes
+    const plantGroups = plantLayer.find('Group')
+    for (const group of plantGroups) {
+      const konvaImg = group.findOne('Image')
+      if (!konvaImg) continue
+      const currentImg = konvaImg.image()
+      if (!currentImg?.src) continue
+      try {
+        const freshImg = await loadImage(currentImg.src)  // loadImage already sets crossOrigin
+        const cx = (group.x() - worldX) * EXPORT_SCALE
+        const cy = (group.y() - worldY) * EXPORT_SCALE
+        const drawW = group.width()  * group.scaleX() * EXPORT_SCALE
+        const drawH = group.height() * group.scaleY() * EXPORT_SCALE
+        ctx.save()
+        ctx.globalAlpha = group.opacity()
+        ctx.drawImage(freshImg, cx, cy, drawW, drawH)
+        ctx.restore()
+      } catch (e) {
+        // Skip images that fail — better than crashing the whole export
+      }
+    }
+    stageImg = offscreen  // already a canvas, skip loadImage step below
+  } else {
+    // ── Web path: original toDataURL (works fine in browser) ──
+    const stageDataUrl = stage.toDataURL({ pixelRatio: 1, x: 0, y: 0, width: outW, height: outH })
+    // Restore original transform
+    stage.scale({ x: prevScaleX, y: prevScaleY })
+    stage.position({ x: prevX, y: prevY })
+    stage.batchDraw()
+    stageImg = await loadImage(stageDataUrl)
+  }
+
+  // On Android, stageImg is already the composited offscreen canvas; on web it's an Image element.
+  // Either way drawImage accepts both, so we can use a single canvas for callout overlay.
+  const offscreen = isNative ? stageImg : document.createElement('canvas')
+  if (!isNative) {
+    offscreen.width  = outW
+    offscreen.height = outH
+  }
+  const ctx = isNative ? offscreen.getContext('2d') : offscreen.getContext('2d')
+  if (!isNative) ctx.drawImage(stageImg, 0, 0, outW, outH)
 
   // Draw numbered callout circles in export coords (world * EXPORT_SCALE - crop offset)
   plantLayer.find('Group').forEach(group => {
@@ -299,6 +359,7 @@ export async function exportFourPage(stage, plantLayer, plantDataRef, propBounds
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image()
+    img.crossOrigin = 'anonymous'  // prevent canvas taint on Android WebView
     img.onload  = () => resolve(img)
     img.onerror = reject
     img.src     = src

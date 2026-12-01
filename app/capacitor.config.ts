@@ -4,6 +4,9 @@ const config: CapacitorConfig = {
   appId: 'ca.gardenmapper.app',
   appName: 'Garden Mapper',
   webDir: 'dist',
+  android: {
+    allowMixedContent: true,
+  },
   plugins: {
     SplashScreen: {
       launchShowDuration: 2000,
