@@ -8,7 +8,7 @@ const LS_KEY     = 'gardenRecentPlants'
 const LS_HIDDEN  = 'gardenRecentPlantsHidden'
 const MAX_RECENT = 5
 // Non-plant families that should never appear in the recently-used list
-const NON_PLANT_FAMILIES = ['Decor', 'Water Feature']
+const NON_PLANT_FAMILIES = ['Decor', 'Water Feature', 'Gate', 'Garden Friend']
 
 function readLS() {
   try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]') } catch { return [] }
