@@ -948,14 +948,14 @@ export default function MobileSheet({
           />
         )}
 
-        {isLine && (
+        {(isLine || isPath) && (
           <>
             <div className="mobile-edit-sep" />
             <button className="mobile-edit-btn full" onClick={() => onEnterEdit?.(selectedStruct.id)}>✏️ Edit Points</button>
           </>
         )}
 
-        {isGroup && (
+        {isGroup && !isPath && (
           <>
             <div className="mobile-edit-sep" />
             <button className="mobile-edit-btn full" onClick={onDisconnect}>↥ Disconnect</button>

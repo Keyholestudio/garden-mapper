@@ -186,6 +186,10 @@ export function useDrawTools({
         applyPathTexture(placedShape, PATH_COLOURS[0], d.pathWidth || s.defaultPathWidth || 18, structLayer, TEXTURE_MAP, onSel, onEd)
         // Update structData colour to match
         s.structDataRef.current[closedId].colour = PATH_COLOURS[0]
+        // Re-select with the ptxg_ Group so selectedStruct.shape is correct immediately.
+        // Without this, the width slider falls back to raw strokeWidth (no texture rebuild).
+        const grp = structLayer.findOne('#ptxg_' + closedId)
+        if (grp) onStructSelect(closedId, grp)
       }
     }
 
