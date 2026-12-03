@@ -6,7 +6,7 @@ import Konva from 'konva'
 import {
   isFreeMode, snapToBoundary, closeFreeShape,
   addRectStruct, addCircleStruct, getBoundaryClosure, getShapeStyle,
-  applyRoofStripTexture, applyPathTexture,
+  applyColourOrTexture, applyRoofStripTexture, applyPathTexture,
 } from '../utils/drawUtils'
 import { PATH_COLOURS, WATER_COLOURS, HEDGE_COLOURS, DECKING_COLOURS } from './useGardenState'
 import { addStonesToGroup } from '../utils/rockBorderUtils'
@@ -393,6 +393,15 @@ export function useDrawTools({
         structLayer, onSelect: onStructSelect, onModeChange, onEnterEdit,
         TEXTURE_MAP,
       })
+      // For texture-coloured structs, re-apply via applyColourOrTexture (the working path)
+      // so the pattern is visible immediately without needing the colour picker
+      if (rectId && type === 'building') {
+        const placedRect = structLayer.findOne('#' + rectId)
+        const placedColour = s.structDataRef.current[rectId]?.colour
+        if (placedRect && placedColour?.startsWith('#TX:')) {
+          applyColourOrTexture(placedRect, placedColour, structLayer, TEXTURE_MAP, false, false)
+        }
+      }
       if (rectId && onPushUndo) {
         onPushUndo(() => {
           const sh = structLayer.findOne('#' + rectId)
