@@ -751,9 +751,11 @@ export function addRectStruct({
   const bedType = type === 'bed' || type === 'bed-square'
   const hedgeType = type === 'hedge-sq'
   const buildingType = type === 'building'
+  // #TX: tokens are not valid CSS colours — Konva renders them black. Use transparent until async texture loads.
+  const initFill = colour?.startsWith('#TX:') ? 'transparent' : colour + (bedType ? 'FF' : 'CC')
   const rect = new Konva.Rect({
     id, x, y, width: w, height: h,
-    fill: colour + (bedType ? 'FF' : 'CC'), stroke: (bedType || hedgeType || buildingType) ? 'transparent' : '#3A2A10', strokeWidth: (hedgeType || buildingType) ? 0 : 2,
+    fill: initFill, stroke: (bedType || hedgeType || buildingType) ? 'transparent' : '#3A2A10', strokeWidth: (hedgeType || buildingType) ? 0 : 2,
     cornerRadius: cornerR, draggable: true, strokeScaleEnabled: false,
   })
   rect.on('transform', () => {

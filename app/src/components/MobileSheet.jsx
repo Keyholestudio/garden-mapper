@@ -5,6 +5,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { stickerSrc } from '../utils/cdnUtils'
 import Konva from 'konva'
+import MobilePlantPicker from './MobilePlantPicker'
 import { PLANT_CATALOG_TRAY as PLANT_CATALOG, DECOR_FAMILIES } from '../hooks/usePlantCatalog'
 import { ToolMenu } from './toolMenuData.jsx'
 import {
@@ -117,6 +118,7 @@ export default function MobileSheet({
   onCopyStruct,
   onColourChange, onRockVariantChange, onRockSpacingChange, onPathWidthChange,
   onDimRectApply, onDimCircleApply,
+  onRoofRotate,
   onLayerMove,
   onTransparentStruct,
   onDisconnect,
@@ -147,6 +149,7 @@ export default function MobileSheet({
 }) {
   const pxPerUnit = UNIT_PX * (gardenUnit === 'm' ? 3.281 : 1)
   const [expanded, setExpanded] = useState(() => sessionStorage.getItem('mobileSheetExpanded') === 'true')
+  const [pickerOpen, setPickerOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
   const [searchEverActive, setSearchEverActive] = useState(false)
@@ -392,6 +395,33 @@ export default function MobileSheet({
     )
   }
 
+  // ── Plant picker mode ────────────────────────────────────
+  if (pickerOpen && expanded) {
+    return (
+      <MobilePlantPicker
+        loadedImages={loadedImages}
+        onPlantClick={(entry) => {
+          onAddRecent?.(entry, { defer: true })
+          onPlantClick?.(entry)
+        }}
+        onClose={() => setPickerOpen(false)}   // ← Back: return to normal open sheet
+        onDismiss={() => {                     // plant picked: collapse so canvas is exposed
+          setPickerOpen(false)
+          setExpanded(false)
+          sessionStorage.setItem('mobileSheetExpanded', 'false')
+        }}
+        onCollapse={() => {                    // ↓ Menu: collapse sheet entirely
+          setPickerOpen(false)
+          setExpanded(false)
+          sessionStorage.setItem('mobileSheetExpanded', 'false')
+        }}
+        onUndo={onUndo}
+        canUndo={canUndo}
+        initialScrollKey={lastSelectedKeyRef.current}
+      />
+    )
+  }
+
   // ── Normal mode (tool menu + plant picker) ────────────────
   return (
     <div className={`mobile-sheet${expanded ? ' expanded' : ' collapsed'}`}>
@@ -418,16 +448,15 @@ export default function MobileSheet({
         <div className="mobile-sheet-body" onPointerDown={e => e.stopPropagation()}>
 
           {/* Plant grid + search — hidden when a tool sub-mode is active (fences, beds, water, etc.) */}
-          {currentMode === 'select' && <input
-            ref={searchInputRef}
-            className="mobile-plant-search"
-            type="search"
-            placeholder="Search plants..."
-            value={query}
-            onChange={e => { setQuery(e.target.value); if (e.target.value) setSearchEverActive(true) }}
-            onFocus={() => { setSearchFocused(true); setSearchEverActive(true) }}
-            onBlur={() => setSearchFocused(false)}
-          />}
+          {currentMode === 'select' && (
+            <button
+              className="mobile-plant-search-btn"
+              onPointerDown={e => e.stopPropagation()}
+              onClick={() => { if (expanded) setPickerOpen(true) }}
+            >
+              🔍 Search plants...
+            </button>
+          )}
 
           {/* Recently used - horizontal scroll strip, hidden when searching */}
           {currentMode === 'select' && recents?.length > 0 && !query && (
@@ -453,7 +482,7 @@ export default function MobileSheet({
                       <div key={entry.key + '_r'} className="mobile-recent-item">
                         <div
                           className={`mobile-recent-thumb${loaded ? '' : ' loading'}`}
-                          onClick={() => loaded && onPlantClick?.({ ...entry, _img: img })}
+                          onClick={() => { if (!loaded) return; onPlantClick?.({ ...entry, _img: img }); searchInputRef.current?.blur(); requestAnimationFrame(() => toggleExpanded()) }}
                           title={entry.label}
                         >
                           {loaded
@@ -497,11 +526,20 @@ export default function MobileSheet({
                   data-plant-key={entry.key}
                   className="mobile-plant-item"
                   onClick={() => {
+                    searchInputRef.current?.blur()
                     if (preloaded) {
+                      // Image ready — arm plant then collapse immediately.
                       onPlantClick?.({ ...entry, _img: img })
+                      requestAnimationFrame(() => toggleExpanded())
                     } else {
+                      // Image not cached yet — load it first, THEN arm + collapse.
+                      // Collapsing before onPlantClick fires means the first canvas
+                      // tap lands while pendingPlantRef is still null and clears selection.
                       const i = new Image()
-                      i.onload = () => onPlantClick?.({ ...entry, _img: i })
+                      i.onload = () => {
+                        onPlantClick?.({ ...entry, _img: i })
+                        toggleExpanded()
+                      }
                       i.src = imgSrc
                     }
                   }}
@@ -918,6 +956,10 @@ export default function MobileSheet({
             )
           })}
         </div>
+
+        {d.type === 'building' && TEXTURE_MAP[d.colour]?.roofStrip && (
+          <button className="btn-panel" style={{ marginTop: 8 }} onClick={() => onRoofRotate?.()}>⟳ Rotate Texture</button>
+        )}
 
         {(isPath || isUG || d.type === 'gate') && (
           <>
