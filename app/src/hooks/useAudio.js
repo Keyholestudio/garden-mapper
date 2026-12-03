@@ -80,7 +80,7 @@ function storeBool(key, val) {
 export function useAudio({ isSubscribed = false } = {}) {
   const [sfxEnabled,   setSfxEnabled]   = useState(() => getStoredBool('audio_sfx', true))
   const [musicEnabled, setMusicEnabled] = useState(() => getStoredBool('audio_music', true))
-  const [shuffle,      setShuffle]      = useState(() => getStoredBool('audio_shuffle', false))
+  const [shuffle,      setShuffle]      = useState(() => getStoredBool('audio_shuffle', true))
   const [trackIndex,   setTrackIndex]   = useState(DEFAULT_TRACK_INDEX)
 
   const ctxRef          = useRef(null)   // AudioContext
@@ -302,8 +302,21 @@ export function useAudio({ isSubscribed = false } = {}) {
     if (startedRef.current) return
     if (!musicEnabled) return
     startedRef.current = true
-    playTrackAtIndex(trackIndexRef.current)
-  }, [musicEnabled, playTrackAtIndex])
+
+    const isFirstLaunch = !localStorage.getItem('audio_launched')
+    localStorage.setItem('audio_launched', 'true')
+
+    if (isFirstLaunch) {
+      // New user: play Dream of a Garden Reprise (track-07, index 0) first,
+      // then shuffle takes over naturally via src.onended
+      playTrackAtIndex(0)
+    } else {
+      // Returning user: start on a random track
+      const pl = getPlaylist()
+      const randomIndex = Math.floor(Math.random() * pl.length)
+      playTrackAtIndex(randomIndex)
+    }
+  }, [musicEnabled, playTrackAtIndex, getPlaylist])
 
   useEffect(() => {
     const events = ['click', 'keydown', 'touchstart', 'pointerdown']
