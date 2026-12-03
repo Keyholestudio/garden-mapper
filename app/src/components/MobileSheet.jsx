@@ -149,20 +149,33 @@ export default function MobileSheet({
   const [expanded, setExpanded] = useState(() => sessionStorage.getItem('mobileSheetExpanded') === 'true')
   const [query, setQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
+  const [searchEverActive, setSearchEverActive] = useState(false)
+  const searchInputRef = useRef(null)
 
   // Scroll memory
   const gridRef = useRef(null)
   const lastSelectedKeyRef = useRef(null)  // track which plant was last selected
 
-  const toggleExpanded = () => setExpanded(v => {
-    const next = !v
-    sessionStorage.setItem('mobileSheetExpanded', next)
-    if (!next && gridRef.current) {
-      // Collapsing — save scroll position (only meaningful when no query)
-      sessionStorage.setItem('plantTrayScroll', gridRef.current.scrollTop)
-    }
-    return next
-  })
+  const toggleExpanded = () => {
+    setExpanded(v => {
+      const next = !v
+      sessionStorage.setItem('mobileSheetExpanded', next)
+      if (!next) {
+        // Collapsing — reset search state synchronously inside the updater
+        // These are batched with setExpanded so no extra render occurs
+        setTimeout(() => {
+          setSearchEverActive(false)
+          setQuery('')
+          setSearchFocused(false)
+          searchInputRef.current?.blur()
+        }, 0)
+        if (gridRef.current) {
+          sessionStorage.setItem('plantTrayScroll', gridRef.current.scrollTop)
+        }
+      }
+      return next
+    })
+  }
 
   // Restore scroll position when expanding (no query = restore saved; has query = leave as-is)
   useEffect(() => {
@@ -246,7 +259,7 @@ export default function MobileSheet({
           <div className="mobile-sheet-body mobile-edit-body">
             <div className="mobile-edit-title">✏️ {d?.label || 'Shape'}</div>
             <div className="mobile-edit-subtitle" style={{fontSize:10,opacity:.65}}>
-              {isLine ? 'Drag handles to move points. Click near a segment to insert.' : 'Drag corner handles to reshape.'}
+              {isLine ? 'Drag handles to move points. Tap near a line to add a point.' : 'Drag corner handles to reshape.'}
             </div>
             <div className="mobile-edit-sep" />
             {isLine && (
@@ -385,6 +398,9 @@ export default function MobileSheet({
 
       {/* ── Toggle handle ── */}
       <div className="mobile-sheet-handle" onPointerDown={e => e.stopPropagation()}>
+        {expanded && currentMode === 'select' && (!!query || searchFocused) && (
+          <button className="mobile-edit-back-inline" onClick={() => { setQuery(''); toggleExpanded() }}>← Back</button>
+        )}
         <button
           className="mobile-sheet-toggle"
           onClick={toggleExpanded}
@@ -403,12 +419,13 @@ export default function MobileSheet({
 
           {/* Plant grid + search — hidden when a tool sub-mode is active (fences, beds, water, etc.) */}
           {currentMode === 'select' && <input
+            ref={searchInputRef}
             className="mobile-plant-search"
             type="search"
             placeholder="Search plants..."
             value={query}
-            onChange={e => setQuery(e.target.value)}
-            onFocus={() => setSearchFocused(true)}
+            onChange={e => { setQuery(e.target.value); if (e.target.value) setSearchEverActive(true) }}
+            onFocus={() => { setSearchFocused(true); setSearchEverActive(true) }}
             onBlur={() => setSearchFocused(false)}
           />}
 

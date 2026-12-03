@@ -851,6 +851,7 @@ export default function GardenEditor() {
     lassoModeRef,
     multiSelectionRef,
     TEXTURE_MAP,
+    isMobile,
     onLongPressStruct: handleLongPressStruct,
     onPushUndo: state.pushUndo,
     onEnterEdit: (id) => { if (lassoModeRef.current) return; enterEdit(id) },

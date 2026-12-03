@@ -17,6 +17,7 @@ export function useDrawTools({
   lassoModeRef,        // ref: true when lasso select is active — suppress pan:start
   multiSelectionRef,   // ref: current multiSelection array — suppress pan:start to preserve selection
   TEXTURE_MAP,         // passed from GardenEditor so new buildings get roof textures applied immediately
+  isMobile = false,    // true on phones — swaps hint text to touch language
 }) {
   // Keep current state in refs so event handlers always see latest values
   const sRef = useRef(state)
@@ -43,13 +44,19 @@ export function useDrawTools({
     const hintEl = document.getElementById('draw-hint')
     if (!hintEl) return
     if (currentMode === 'paths' && pathSubTool === 'gate') {
-      hintEl.textContent = n === 0 ? 'Click first gate post' : 'Click second gate post to place gate'
+      // Gate is a single tap — no hint needed
+      hintEl.style.display = 'none'
+      return
     } else if (isPath || isUnderground) {
-      hintEl.textContent = `${n} point${n !== 1 ? 's' : ''} · Enter or double-click to finish`
+      hintEl.textContent = isMobile
+        ? `${n} point${n !== 1 ? 's' : ''} · Double-tap to finish`
+        : `${n} point${n !== 1 ? 's' : ''} · Enter or double-click to finish`
     } else {
       hintEl.textContent = n < 3
         ? `${n} point${n !== 1 ? 's' : ''} · Need ${3 - n} more`
-        : `${n} points · Enter, double-click, or click near start to close`
+        : isMobile
+          ? `${n} points · Double-tap or tap near start to close`
+          : `${n} points · Enter, double-click, or click near start to close`
     }
     hintEl.style.display = 'block'
   }
