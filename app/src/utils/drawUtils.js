@@ -175,6 +175,7 @@ export function updatePathTextureWidth(shapeOrGroup, pathWidth, layer, TEXTURE_M
 export function buildRoofTile(img, shapeW, shapeH, roofRotated) {
   const c = document.createElement('canvas')
   const ctx = c.getContext('2d')
+  if (!ctx) return null
   if (roofRotated) {
     // Vertical tiling: left/right edges locked to shapeW
     // The original landscape image is rotated 90° CW so tiles run top-to-bottom
@@ -215,6 +216,7 @@ export function applyRoofStripTexture(shape, colour, layer, TEXTURE_MAP, roofRot
     const shapeW = shape.width  ? shape.width()  : 200
     const shapeH = shape.height ? shape.height() : 100
     const tile = buildRoofTile(img, shapeW, shapeH, roofRotated)
+    if (!tile) { console.warn('[roofStrip] buildRoofTile returned null for', colour, 'w=', shapeW, 'h=', shapeH, 'naturalW=', img.naturalWidth, 'naturalH=', img.naturalHeight); return }
     shape.fill(null)
     shape.fillPriority('pattern')
     shape.fillPatternImage(tile)
@@ -228,8 +230,9 @@ export function applyRoofStripTexture(shape, colour, layer, TEXTURE_MAP, roofRot
     shape._roofTileImg  = img
     shape._roofRotated  = roofRotated
     shape._roofColour   = colour
-    ;(shape.getLayer?.() || layer)?.batchDraw()
+    layer?.batchDraw()
   }
+  img.onerror = () => console.warn('[roofStrip] failed to load texture:', txInfo.src)
   img.src = txInfo.src
 }
 
@@ -791,8 +794,7 @@ export function addRectStruct({
   structLayer.add(rect)
   if (type === 'hedge-sq') applyHedgeTexture(rect, structLayer)
   if (type === 'building' && TEXTURE_MAP && colour?.startsWith('#TX:') && TEXTURE_MAP[colour]?.roofStrip) {
-    // Defer out of the Konva touch/mouse event stack so the image load isn't blocked
-    setTimeout(() => applyRoofStripTexture(rect, colour, structLayer, TEXTURE_MAP, false), 0)
+    applyRoofStripTexture(rect, colour, structLayer, TEXTURE_MAP, false)
   }
   structLayer.batchDraw()
   if (onSelect) onSelect(id, rect)
