@@ -624,11 +624,9 @@ export function loadGarden({
           const scaledW = shape.width()  * shape.scaleX()
           const scaledH = shape.height() * shape.scaleY()
           const tile = buildRoofTile(img, scaledW, scaledH, shape._roofRotated || false)
-          if (tile) {
-            shape.fillPatternImage(tile)
-            shape.fillPatternScale({ x: 1, y: 1 })
-            shape.fillPatternRepeat(shape._roofRotated ? 'repeat-y' : 'repeat-x')
-          }
+          shape.fillPatternImage(tile)
+          shape.fillPatternScale({ x: 1, y: 1 })
+          shape.fillPatternRepeat(shape._roofRotated ? 'repeat-y' : 'repeat-x')
         }
       })
       shape.on('transformend', () => {
