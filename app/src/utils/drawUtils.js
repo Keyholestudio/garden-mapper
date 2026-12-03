@@ -173,8 +173,10 @@ export function updatePathTextureWidth(shapeOrGroup, pathWidth, layer, TEXTURE_M
 // Rotated:   tile width  = shapeW,  tile height = imgH * (shapeW / imgW)   → repeat-y
 // Using an offscreen canvas avoids Konva fillPatternRotation coordinate-system quirks.
 export function buildRoofTile(img, shapeW, shapeH, roofRotated) {
+  if (!img || !shapeW || !shapeH || !img.naturalWidth || !img.naturalHeight) return null
   const c = document.createElement('canvas')
   const ctx = c.getContext('2d')
+  if (!ctx) return null  // WebView canvas allocation failure — caller must handle null
   if (roofRotated) {
     // Vertical tiling: left/right edges locked to shapeW
     // The original landscape image is rotated 90° CW so tiles run top-to-bottom
@@ -227,8 +229,9 @@ export function applyRoofStripTexture(shape, colour, layer, TEXTURE_MAP, roofRot
     const tile = buildRoofTile(img, shapeW, shapeH, roofRotated)
     shape.fill(null)
     shape.fillPriority('pattern')
-    shape.fillPatternImage(tile)
-    shape.fillPatternScale({ x: 1, y: 1 })
+    // If canvas tile creation failed (e.g. WebView memory pressure), fall back to raw image
+    shape.fillPatternImage(tile || img)
+    shape.fillPatternScale(tile ? { x: 1, y: 1 } : { x: shapeH / (img.naturalHeight || shapeH), y: shapeH / (img.naturalHeight || shapeH) })
     shape.fillPatternRotation(0)
     shape.fillPatternOffset({ x: 0, y: 0 })
     shape.fillPatternX(0)
@@ -237,7 +240,8 @@ export function applyRoofStripTexture(shape, colour, layer, TEXTURE_MAP, roofRot
     shape._roofTileImg  = img
     shape._roofRotated  = roofRotated
     shape._roofColour   = colour
-    layer?.batchDraw()
+    const drawLayer = layer || shape.getLayer?.()
+    drawLayer?.batchDraw()
   }
 
   if (txInfo._cachedImg) {
@@ -266,14 +270,15 @@ export function refreshRoofStripTexture(shape, layer, TEXTURE_MAP_OPT) {
   const shapeW = shape.width  ? shape.width()  : 200
   const shapeH = shape.height ? shape.height() : 100
   const tile = buildRoofTile(img, shapeW, shapeH, roofRotated)
-  shape.fillPatternImage(tile)
+  shape.fillPatternImage(tile || img)
   shape.fillPatternScale({ x: 1, y: 1 })
   shape.fillPatternRotation(0)
   shape.fillPatternOffset({ x: 0, y: 0 })
   shape.fillPatternX(0)
   shape.fillPatternY(0)
   shape.fillPatternRepeat(roofRotated ? 'repeat-y' : 'repeat-x')
-  layer?.batchDraw()
+  const drawLayer = layer || shape.getLayer?.()
+  drawLayer?.batchDraw()
 }
 
 export function applyColourOrTexture(shape, colour, layer, TEXTURE_MAP, opaque = false, roofRotated = false) {
@@ -787,9 +792,11 @@ export function addRectStruct({
       const scaledW = rect.width()  * rect.scaleX()
       const scaledH = rect.height() * rect.scaleY()
       const tile = buildRoofTile(img, scaledW, scaledH, rect._roofRotated || false)
-      rect.fillPatternImage(tile)
-      rect.fillPatternScale({ x: 1, y: 1 })
-      rect.fillPatternRepeat(rect._roofRotated ? 'repeat-y' : 'repeat-x')
+      if (tile) {
+        rect.fillPatternImage(tile)
+        rect.fillPatternScale({ x: 1, y: 1 })
+        rect.fillPatternRepeat(rect._roofRotated ? 'repeat-y' : 'repeat-x')
+      }
     }
   })
   rect.on('transformend', () => {
@@ -814,6 +821,9 @@ export function addRectStruct({
   if (type === 'hedge-sq') applyHedgeTexture(rect, structLayer)
   if (type === 'building' && TEXTURE_MAP && colour?.startsWith('#TX:') && TEXTURE_MAP[colour]?.roofStrip) {
     applyRoofStripTexture(rect, colour, structLayer, TEXTURE_MAP, false)
+    // Safety re-draw: if texture was applied async (image not yet cached), the first batchDraw
+    // below fires before onload. Schedule a follow-up draw to make texture visible.
+    setTimeout(() => { structLayer.batchDraw() }, 50)
   }
   structLayer.batchDraw()
   if (onSelect) onSelect(id, rect)
