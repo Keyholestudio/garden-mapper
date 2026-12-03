@@ -905,6 +905,19 @@ export default function GardenEditor() {
         state.setDecorSubTool(null)
         triggerAutoSave()  // struct/shape just placed
         drawRockBorders(layersRef.current.structLayer, state.structDataRef, Konva)
+        // Re-apply texture for any newly placed building using the live layer ref.
+        // Scan structDataRef for buildings with #TX: colours whose shape has no pattern yet.
+        const sl = layersRef.current.structLayer
+        if (sl) {
+          Object.entries(state.structDataRef.current).forEach(([sid, d]) => {
+            if (d?.type === 'building' && d.colour?.startsWith('#TX:')) {
+              const sh = sl.findOne('#' + sid)
+              if (sh && sh.fillPriority() !== 'pattern') {
+                applyColourOrTexture(sh, d.colour, sl, TEXTURE_MAP, false, d.roofRotated || false)
+              }
+            }
+          })
+        }
       }
     },
   })
