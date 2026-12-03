@@ -234,7 +234,6 @@ export function applyRoofStripTexture(shape, colour, layer, TEXTURE_MAP, roofRot
     shape.fillPatternX(0)
     shape.fillPatternY(0)
     shape.fillPatternRepeat(roofRotated ? 'repeat-y' : 'repeat-x')
-    shape.fillPatternOpacity(1)
     shape._roofTileImg  = img
     shape._roofRotated  = roofRotated
     shape._roofColour   = colour
@@ -290,7 +289,7 @@ export function applyColourOrTexture(shape, colour, layer, TEXTURE_MAP, opaque =
       shape.fillPriority('pattern')
       shape.fillPatternImage(img)
       shape.fillPatternRepeat('repeat')
-      shape.fillPatternOpacity(0.1)
+      shape.opacity(0.1)
       layer?.batchDraw()
     }
     img.src = txInfo.src

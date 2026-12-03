@@ -1041,7 +1041,27 @@ export default function GardenEditor() {
   const postPinchRef = useRef(false)         // true briefly after pinch ends — suppress stray tap that clears multiselect
 
   const handlePlantClick = (enrichedEntry) => {
-    pendingPlantRef.current = enrichedEntry
+    if (enrichedEntry._img) {
+      // Image already loaded — arm immediately
+      pendingPlantRef.current = enrichedEntry
+    } else {
+      // Image not yet loaded (mobile tray async path).
+      // Arm with a sentinel so isDrawToolActive() returns true right away,
+      // blocking background-plant selection on bleed-through canvas touches.
+      pendingPlantRef.current = { ...enrichedEntry, _img: null }
+      const i = new Image()
+      i.onload = () => {
+        // Only update if this is still the pending plant (user hasn't changed selection)
+        if (pendingPlantRef.current && pendingPlantRef.current.key === enrichedEntry.key) {
+          pendingPlantRef.current = { ...enrichedEntry, _img: i }
+        }
+      }
+      i.onerror = () => { if (pendingPlantRef.current?.key === enrichedEntry.key) pendingPlantRef.current = null }
+      i.src = stickerSrc(enrichedEntry.src || `/stickers/${enrichedEntry.key}.webp`)
+    }
+    // Suppress the synthesized canvas click that fires immediately after the
+    // mobile touch that selected this plant from the tray.
+    suppressNextClearRef.current = true
     state.setCurrentMode('select')
   }
 
@@ -1096,6 +1116,9 @@ export default function GardenEditor() {
       if (multiSelectionRef.current?.length > 0) return
       clearSelection(); return
     }
+    // If image is still loading (sentinel from async mobile tray path), wait for it.
+    // The pendingPlantRef will be updated when i.onload fires; the user's next tap will place.
+    if (!entry._img) return
     // Block placements outside sandbox when viewing Dream Garden (bypass on localhost for editing)
     const isLocalDev = typeof window !== 'undefined' && window.location.hostname === 'localhost'
     if (isDreamGarden && !isLocalDev && !isInSandbox(worldPos.x, worldPos.y)) {
@@ -1360,7 +1383,6 @@ export default function GardenEditor() {
         shape.fillPriority('pattern')
         shape.fillPatternImage(hedgeImg)
         shape.fillPatternRepeat('repeat')
-        shape.fillPatternOpacity(1)
         shape.stroke('transparent')
         shape.strokeWidth(0)
         layersRef.current.structLayer?.batchDraw()
