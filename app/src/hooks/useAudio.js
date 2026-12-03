@@ -45,6 +45,10 @@ const PLAYLIST = [
   { key: 'track-04', url: '/sounds/music/free/track-04-garden-party-alt.mp3',       label: 'Garden Party' },
   { key: 'track-05', url: '/sounds/music/free/track-05-garden-ocean-view.mp3',      label: 'Garden with a Meadow View' },
   { key: 'track-06', url: '/sounds/music/free/track-06-garden-party.mp3',           label: 'Garden Party Reprise' },
+  { key: 'track-08', url: '/sounds/music/free/track-08-gentle-piano-waltz.mp3',       label: 'Gentle Piano Waltz' },
+  { key: 'track-09', url: '/sounds/music/free/track-09-quiet-afternoon-nap.mp3',     label: 'A Quiet Afternoon Nap' },
+  { key: 'track-10', url: '/sounds/music/free/track-10-tiny-parcel-of-nostalgia.mp3', label: 'Tiny Parcel of Nostalgia' },
+  { key: 'track-11', url: '/sounds/music/free/track-11-calm-adriatic-whimsy.mp3',    label: 'Calm Adriatic Whimsy' },
 ]
 
 // Premium placeholder — add tracks here when music pack is ready
