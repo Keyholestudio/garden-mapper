@@ -957,10 +957,6 @@ export default function MobileSheet({
           })}
         </div>
 
-        {d.type === 'building' && TEXTURE_MAP[d.colour]?.roofStrip && (
-          <button className="btn-panel" style={{ marginTop: 8 }} onClick={() => onRoofRotate?.()}>⟳ Rotate Texture</button>
-        )}
-
         {(isPath || isUG || d.type === 'gate') && (
           <>
             <div className="mobile-edit-label">LINE WIDTH</div>
@@ -979,6 +975,10 @@ export default function MobileSheet({
             pxPerUnit={pxPerUnit}
             onDimRectApply={onDimRectApply}
           />
+        )}
+
+        {d.type === 'building' && TEXTURE_MAP[d.colour]?.roofStrip && (
+          <button className="btn-panel" style={{ marginTop: 8, width: '100%' }} onClick={() => onRoofRotate?.()}>⟳ Rotate Texture</button>
         )}
 
         {showDimCircle && (

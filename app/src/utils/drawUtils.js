@@ -228,7 +228,7 @@ export function applyRoofStripTexture(shape, colour, layer, TEXTURE_MAP, roofRot
     shape._roofTileImg  = img
     shape._roofRotated  = roofRotated
     shape._roofColour   = colour
-    layer?.batchDraw()
+    ;(shape.getLayer?.() || layer)?.batchDraw()
   }
   img.src = txInfo.src
 }
