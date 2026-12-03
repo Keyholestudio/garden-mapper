@@ -202,14 +202,26 @@ export function buildRoofTile(img, shapeW, shapeH, roofRotated) {
   return c
 }
 
+// ── Eager texture preloader ───────────────────────────────────────────────────────────
+// Call once at app startup. Loads every TEXTURE_MAP image into memory and caches the
+// HTMLImageElement on txInfo._cachedImg so applyRoofStripTexture can apply synchronously.
+export function preloadAllTextures(TEXTURE_MAP) {
+  if (!TEXTURE_MAP) return
+  Object.values(TEXTURE_MAP).forEach(txInfo => {
+    if (txInfo._cachedImg) return  // already loaded
+    const img = new window.Image()
+    img.onload = () => { txInfo._cachedImg = img }
+    img.src = txInfo.src
+  })
+}
+
 export function applyRoofStripTexture(shape, colour, layer, TEXTURE_MAP, roofRotated = false) {
   const txInfo = TEXTURE_MAP?.[colour]
   if (!txInfo) return
-  // Set synchronously so refreshRoofStripTexture fallback works even before onload fires
   shape._roofColour  = colour
   shape._roofRotated = roofRotated
-  const img = new window.Image()
-  img.onload = () => {
+
+  const applyImg = (img) => {
     const shapeW = shape.width  ? shape.width()  : 200
     const shapeH = shape.height ? shape.height() : 100
     const tile = buildRoofTile(img, shapeW, shapeH, roofRotated)
@@ -223,13 +235,21 @@ export function applyRoofStripTexture(shape, colour, layer, TEXTURE_MAP, roofRot
     shape.fillPatternY(0)
     shape.fillPatternRepeat(roofRotated ? 'repeat-y' : 'repeat-x')
     shape.fillPatternOpacity(1)
-    // Store tile reference on shape so resize can rebuild it
     shape._roofTileImg  = img
     shape._roofRotated  = roofRotated
     shape._roofColour   = colour
     layer?.batchDraw()
   }
-  img.src = txInfo.src
+
+  if (txInfo._cachedImg) {
+    // Image already in memory — apply synchronously (no flash)
+    applyImg(txInfo._cachedImg)
+  } else {
+    // Fallback: load async (cold cache). Also caches for next time.
+    const img = new window.Image()
+    img.onload = () => { txInfo._cachedImg = img; applyImg(img) }
+    img.src = txInfo.src
+  }
 }
 
 // Call this after any resize of a building rect with a roofStrip texture.

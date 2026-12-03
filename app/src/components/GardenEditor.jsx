@@ -25,7 +25,7 @@ import MoreModal      from './MoreModal'
 import RestorePrompt from './RestorePrompt'
 import { seedDreamGarden, fetchDreamGardenUpdate } from '../hooks/useDreamGarden'
 import { softDeleteCloudGarden } from '../supabase'
-import { addRectStruct, isFreeMode, applyColourOrTexture, applyRoofStripTexture, refreshRoofStripTexture, applyPathTexture, updatePathTextureWidth, tryMergeRects } from '../utils/drawUtils'
+import { addRectStruct, isFreeMode, applyColourOrTexture, applyRoofStripTexture, refreshRoofStripTexture, applyPathTexture, updatePathTextureWidth, tryMergeRects, preloadAllTextures } from '../utils/drawUtils'
 import { drawRockBorders, buildRockBorderGroup, drawPicketFences, buildPicketFenceGroup, refreshPicketFenceGroup } from '../utils/rockBorderUtils'
 import { useBreakpoint } from '../hooks/useBreakpoint'
 import { useRecentPlants } from '../hooks/useRecentPlants'
@@ -85,6 +85,10 @@ export default function GardenEditor() {
   const [selectedSeasons, setSelectedSeasons] = useState(['spring','summer','fall','winter'])
   const { recents, addRecent, removeRecent, clearRecents, hidden: recentsHidden, setHidden: setRecentsHidden } = useRecentPlants()
   const { loadPack, getPackEntries, isPackLoaded, isPackLoading, PACK_REGISTRY } = useLazyPacks()
+
+  // Preload all texture images on mount so roof/path textures apply synchronously
+  // (avoids black-flash on Android WebView where images are cold-cached)
+  useEffect(() => { preloadAllTextures(TEXTURE_MAP) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load all lazy packs on mount - ensures packs are available on mobile
   // where the PlantTray scroll trigger never fires
