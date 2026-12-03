@@ -48,7 +48,8 @@ const PLAYLIST = [
   { key: 'track-08', url: '/sounds/music/free/track-08-gentle-piano-waltz.mp3',       label: 'Gentle Piano Waltz' },
   { key: 'track-09', url: '/sounds/music/free/track-09-quiet-afternoon-nap.mp3',     label: 'A Quiet Afternoon Nap' },
   { key: 'track-10', url: '/sounds/music/free/track-10-tiny-parcel-of-nostalgia.mp3', label: 'Tiny Parcel of Nostalgia' },
-  { key: 'track-11', url: '/sounds/music/free/track-11-calm-adriatic-whimsy.mp3',    label: 'Calm Adriatic Whimsy' },
+  { key: 'track-11', url: '/sounds/music/free/track-11-calm-adriatic-whimsy.mp3',         label: 'Calm Adriatic' },
+  { key: 'track-12', url: '/sounds/music/free/track-12-calm-adriatic-whimsy-reprise.mp3', label: 'Calm Adriatic Reprise' },
 ]
 
 // Premium placeholder — add tracks here when music pack is ready
