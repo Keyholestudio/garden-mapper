@@ -34,7 +34,7 @@ const TYPE_COLOURS = {
 }
 
 // ── Mobile dimension sub-panels (with validation) ────────────────────────────
-function MobileDimRectPanel({ gardenUnit, shape, pxPerUnit, onDimRectApply }) {
+function MobileDimRectPanel({ gardenUnit, shape, pxPerUnit, onDimRectApply, onRoofRotate }) {
   const [wVal, setWVal] = useState(() => String(Math.round(shape.width() / pxPerUnit * 10) / 10))
   const [hVal, setHVal] = useState(() => String(Math.round(shape.height() / pxPerUnit * 10) / 10))
   const [err, setErr] = useState(false)
@@ -64,7 +64,14 @@ function MobileDimRectPanel({ gardenUnit, shape, pxPerUnit, onDimRectApply }) {
           onChange={e => { setHVal(e.target.value); setErr(false) }} />
       </div>
       {err && <div className="dim-error">⚠️ Must be greater than zero</div>}
-      <button className="mobile-edit-btn full" onClick={handleApply}>Apply Dimensions</button>
+      {onRoofRotate ? (
+        <div className="mobile-edit-row">
+          <button className="mobile-edit-btn" onClick={handleApply}>Apply Dimensions</button>
+          <button className="mobile-edit-btn" onClick={onRoofRotate}>⟳ Rotate</button>
+        </div>
+      ) : (
+        <button className="mobile-edit-btn full" onClick={handleApply}>Apply Dimensions</button>
+      )}
     </>
   )
 }
@@ -974,11 +981,8 @@ export default function MobileSheet({
             shape={shape}
             pxPerUnit={pxPerUnit}
             onDimRectApply={onDimRectApply}
+            onRoofRotate={d.type === 'building' && TEXTURE_MAP[d.colour]?.roofStrip ? onRoofRotate : undefined}
           />
-        )}
-
-        {d.type === 'building' && TEXTURE_MAP[d.colour]?.roofStrip && (
-          <button className="btn-panel" style={{ marginTop: 8, width: '100%' }} onClick={() => onRoofRotate?.()}>⟳ Rotate Texture</button>
         )}
 
         {showDimCircle && (
