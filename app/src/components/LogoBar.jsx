@@ -4,7 +4,7 @@
 // Right: garden name/dims + Save + Gardens + Profile circle
 // Note: Export + YouTube hidden from top bar on web (accessible via profile menu)
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import './LogoBar.css'
 
@@ -40,6 +40,7 @@ export default function LogoBar({
 }) {
   // Hooks must always be called at the top level — never inside conditionals
   const [menuOpen, setMenuOpen] = useState(false)
+  const logoBarRef = useRef(null)
   const closeMenu = () => setMenuOpen(false)
 
   // Mobile (portrait or landscape): season cycle button (left) + save + profile menu (right)
@@ -47,7 +48,7 @@ export default function LogoBar({
     const cycleSeason = () => onSeasonChange?.((currentSeason + 1) % 4)
 
     return (
-      <div className="logo-bar logo-bar-mobile">
+      <div ref={logoBarRef} className="logo-bar logo-bar-mobile">
         {/* Season cycle — top left */}
         <button
           className={`season-cycle-btn season-cycle-${['spring','summer','fall','winter'][currentSeason]}`}
@@ -90,7 +91,7 @@ export default function LogoBar({
             {/* Backdrop — tap outside to close */}
             <div className="profile-menu-backdrop" onClick={closeMenu} />
 
-            <div className="profile-menu">
+            <div className="profile-menu" style={{ top: (logoBarRef.current?.getBoundingClientRect().bottom ?? 90) + 4 + 'px' }}>
               {/* User info header */}
               <div className="profile-menu-header">
                 <div className="profile-menu-avatar">{user ? '👋' : '👤'}</div>
@@ -198,7 +199,7 @@ export default function LogoBar({
   }
 
   return (
-    <div className="logo-bar">
+    <div ref={logoBarRef} className="logo-bar">
 
       {/* LEFT — scale display + season badge (matches v8 #logo-left) */}
       <div className="logo-left">
@@ -252,7 +253,7 @@ export default function LogoBar({
       {menuOpen && createPortal(
         <>
           <div className="profile-menu-backdrop" onClick={closeMenu} />
-          <div className="profile-menu">
+          <div className="profile-menu" style={{ top: (logoBarRef.current?.getBoundingClientRect().bottom ?? 90) + 4 + 'px' }}>
             <div className="profile-menu-header">
               <div className="profile-menu-avatar">{user ? '👋' : '👤'}</div>
               <div className="profile-menu-info">

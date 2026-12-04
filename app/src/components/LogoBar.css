@@ -238,7 +238,7 @@
 }
 .profile-menu {
   position: fixed;
-  top: 90px;   /* promo banner ~36px + logo bar 48px + 6px gap */
+  top: 90px;   /* fallback — overridden inline by JS (logoBarRef.bottom + 4px) */
   right: 10px;
   z-index: 1000;
   background: #fff;
