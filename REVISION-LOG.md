@@ -10,10 +10,16 @@ _Changes deployed to web + debug APK. Held back from Play Store during Closed Te
 
 | Change | Commit | Status |
 |--------|--------|--------|
+| fix: buildings no longer black on Android; paths: Edit Points shown, Disconnect hidden, width slider works | `1908496` | ⏳ AAB v3 |
+| fix: preload all textures on mount — eliminates black/tan placeholder flash on Android | `6885d9f` | ⏳ AAB v3 |
 | Audio fix: AudioContext unlocked synchronously on first gesture (Android WebView) | `9bfb1af` | ⏳ AAB v3 |
 | Tray restructure: Fences→Borders, Paths→Borders submenu, Garden Friends category added | `2019acc` | ⏳ AAB v3 |
 | fix(paths): open-line shape restored + brick texture applied on placement after Borders restructure | `b7e5798` | ⏳ AAB v3 |
 | fix(paths): undo now removes texture wrapper group (ptxg_) not just bare line | `989d066` | ⏳ AAB v3 |
+| M-01 QA: Dimension validation on all struct panels + setup/resize dialogs | `54304eb` | ⏳ AAB v3 |
+| M-03 QA: Android PDF export (bypass canvas taint, 1x scale, Filesystem plugin) | `d3c7f03`+ | ⏳ AAB v3 |
+| C-01 QA: Circular pool drag-to-draw undo fixed | `03aa7ff` | ⏳ AAB v3 |
+| Badge overflow: font scales for 100+ plant counts | `d3c7f03` | ⏳ AAB v3 |
 
 ---
 

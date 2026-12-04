@@ -18,6 +18,7 @@
   touch-action: pan-y;
 }
 
+
 /* ── Toggle handle ── */
 .mobile-sheet-handle {
   position: relative;
@@ -77,6 +78,24 @@
   max-height: 65vh;
   overscroll-behavior: contain;
 }
+
+/* ── Plant search button (opens picker) ── */
+.mobile-plant-search-btn {
+  width: 100%;
+  padding: 8px 14px;
+  border: 1.5px solid #a5d6a7;
+  border-radius: 20px;
+  background: #f9fbe7;
+  font-size: 13px;
+  font-family: inherit;
+  color: #888;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: border-color .12s;
+}
+.mobile-plant-search-btn:active { border-color: #558B2F; }
 
 /* ── Plant search ── */
 .mobile-plant-search {

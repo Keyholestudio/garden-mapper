@@ -1,6 +1,24 @@
 # Garden Mapper - Project Status
 
-_Last updated: 2026-11-19_
+_Last updated: 2026-12-03 (PM — Legal session)_
+
+### ✅ Plant Picker — New Full-Height Search Panel (2026-12-03)
+- **Problem:** Picking a plant from the search-focused expanded tray always lost the selection before placement. Root cause: `addRecent()` without `{ defer: true }` triggered synchronous re-render mid-click, killing `pendingPlantRef`. Secondary: image async load race collapsed sheet before `pendingPlantRef` was armed.
+- **Solution:** Replaced broken `searchFocused` expand behaviour with new `MobilePlantPicker` component.
+- **Files:** `src/components/MobilePlantPicker.jsx`, `src/components/MobilePlantPicker.css`
+- **Layout:** Handle bar (← Back | ↓ Menu | ↩ Undo) → Search input → Filter chips (All/Veg/Herbs/Flowers/Fruit/Trees/Shrubs/Grasses/Decor) → 3-col plant grid
+- **Positioning:** `position: absolute; top: -4px; bottom: 0` on `.canvas-wrap` (which starts below logo bar)
+- **Key rule:** Image must finish loading BEFORE `onDismiss()` is called — never the reverse
+- **`addRecent` rule:** Always `{ defer: true }` in any click/tap handler on mobile
+- See `memory/2026-12-03.md` for full diagnosis, naming glossary, and lessons
+
+### ✅ Android Bug Fixes (2026-12-03 morning)
+- Buildings: black fill on placement → placeholder fill + `preloadAllTextures` on mount
+- Paths: Disconnect showing instead of Edit Points → added `!isPath` guard
+- Paths: Edit Points not rendering → `isLine || isPath` condition
+- Paths: width slider stuck after placement → re-call `onStructSelect` after `applyPathTexture`
+- `fillPatternOpacity` crash → removed (not in Konva 10.3.0)
+- Commits: `1908496`, `6885d9f`
 
 ### ✅ Garden Friends — Bumbler Bee (2026-11-26)
 - **Bumbler** fully integrated as Phase 1 Garden Friend. Free for all users, no paywall.
@@ -115,11 +133,13 @@ cd projects/garden-planner/app && npm run dev
 - `"I approve the feature"` → commit current work to git, nothing else
 - `"push to live"` / `"deploy"` → git push to GitHub → Vercel auto-deploys
 - `"back to 5200"` / `"dev mode"` → ensure dev server is running at localhost:5200
+- `"upload to my mobile"` / `"my phone is connected"` / `"deploy to mobile"` / any USB deploy phrase → **run `deploy-android.bat` AND push to live (web + mobile together)**
 
 **Rules:**
 - Computer always states what action it's about to take before doing it (build? commit? deploy?)
 - "I approve" alone = feature sign-off only, NOT a deploy trigger
 - dist/ is generated output — Computer never edits it directly, never treats it as source
+- **Mobile deploy = BOTH** — any request to deploy to phone always includes a `git push` (web) + `deploy-android.bat` (phone). Never one without the other unless Rob explicitly says web-only or phone-only.
 - Future staging option: Vercel preview branch (separate URL, cloud-hosted) — set up closer to launch
 
 ## Dream Garden Update Workflow
@@ -335,8 +355,34 @@ cd projects/garden-planner/app && npm run dev
 
 ## Open Items
 
+### 🔴 Pre-Launch (Business/Legal)
+- **[TODO] Incorporate in Quebec** — Liability protection before accepting real revenue. Numbered company ~$300. Keeps personal assets separate. Not a blocker for soft launch but do before any marketing push. Federal incorporation is an alternative (national presence, no provincial strings) — worth 1hr with a Quebec lawyer to decide.
+- **[TODO] French ToS + Privacy Policy** — Translate both documents to French. Required under Bill 96 (s.55) for contracts of adhesion served to Quebec users. Wix has multilingual built-in — use that for Privacy Policy. Save French ToS alongside English draft in `tmp/`. Trigger: before any Quebec-targeted marketing.
+
+### 🔲 Deferred — Quebec French Marketing Prep
+- **[TODO - deferred until Quebec marketing begins]** French in-app UI, French Wix website pages, French ad creative. Only relevant when actively marketing to French-speaking Quebec users. Good-faith clause already in ToS covers the interim period. Don't start this until Rob decides to go local.
+
 ### 🔴 Immediate
-- **[TODO - due Feb 27, 2027] Google Play Trader Status** — Must declare trader status before Feb 27 deadline. Requires: (1) Register a business name, (2) Get a PO box for public address, (3) Return to Play Console → Advanced Settings → Trader Status → select "This is a trader account" and enter business details. Business name + address will be publicly visible to EU/UK users only.
+- **[✅ DONE - 2026-12-03] Buildings black fill on Android** — `addRectStruct` now uses neutral placeholder fill for `#TX:` tokens. `preloadAllTextures()` on mount puts all textures in RAM before first placement. Commits `1908496`, `6885d9f`.
+- **[✅ DONE - 2026-12-03] Paths: Disconnect showing / Edit Points missing / width slider stuck** — All 3 root-caused to `applyPathTexture` wrapping Line in `ptxg_` Group. MobileSheet disconnect guard `!isPath` added; Edit Points changed to `(isLine || isPath)`; `useDrawTools` re-selects with Group after placement. Commit `1908496`.
+
+- **[TODO - cleanup] Remove debug `console.warn` / `onerror` from `applyRoofStripTexture` in `drawUtils.js`** — added for diagnosis, not needed now that fix is confirmed.
+
+- **[TODO] PDF export quality note on Android** — Export modal on Android should show a small note: "For best quality, export from a desktop browser." Android export works but renders at 1x scale (memory constraint); web is 4x. Add a conditional line in `ExportModal.jsx` using `window.Capacitor?.isNativePlatform()`.
+
+- **[✅ DONE - QA M-01] Bed dimension validation** — Fixed 2026-12-01. Inline red error on all 5 dimension input locations (RightPanel, MobileSheet, SetupOverlay, GardenSwitcher). Commit `54304eb`.
+- **[✅ DONE - QA M-02] Google sign-in shows Supabase URL** — Fixed 2026-12-02. Root cause: Google branding not verified. Fix: verified gardenmapper.ca ownership via Google Search Console + GoDaddy DNS TXT record → submitted branding verification in Google Cloud Console. Logo + "Garden Mapper" now display correctly on sign-in screen. Supabase Pro / custom domain NOT required for this.
+- **[IN PROGRESS - QA M-04] Back button + Menu collapse from expanded plant tray** — Partial fix deployed.
+  - ✅ `← Back` button added to handle bar, appears when search field is tapped, collapses sheet and clears query correctly
+  - ❌ `↓ Menu` from expanded plant tray (search active) requires 2 taps to fully collapse — first tap clears query but doesn't visually collapse fully. Root cause: React re-render from `setQuery('')` runs before `setExpanded(false)` takes visual effect, causing a flash to the main menu state. `setTimeout` workaround deployed but behaviour unchanged on device.
+  - **Next session:** Investigate whether the sheet has a CSS `max-height` transition that's absorbing the collapse, or if `expanded` state is being reset by a parent component or effect. Try removing the CSS transition temporarily to isolate.
+- **[✅ DONE - QA S-01] Mobile drawing hints** — `useDrawTools.js` now receives `isMobile`; gate hint suppressed; path/fence/border hints use double-tap language on mobile. MobileSheet insert text updated. Commit `9660b28`.
+- **[TODO - QA M-05] Privacy Policy renders raw Markdown** — WebView in MoreModal is rendering plain text. Convert to HTML or use a markdown renderer.
+- **[✅ DONE - QA M-06] Landscape overlap** — Fixed 2026-12-01. `isLandscapeMobile` detection in `useBreakpoint.js`. Season slider hidden, tappable season button shown top-left, promo banner hidden via CSS media query. Commit `aa64ac2`.
+- **[TODO - pre-launch] Transfer Google Cloud project ownership to `garden.mapper.app@gmail.com`** — This makes it available as the user support email in Google Auth Platform branding. Steps: IAM & Admin → IAM → change `garden.mapper.app@gmail.com` from Viewer to Owner → demote `k3yh0l35tud10@gmail.com` to Editor. Then update support email in Branding page. Users will see `garden.mapper.app@gmail.com` as the contact.
+- **[✅ DONE] Google Auth Platform branding verification** — Verified 2026-12-02 via Google Search Console + GoDaddy DNS TXT record. gardenmapper.ca confirmed as owned domain.
+- **[TODO - low priority] Investigate Google Search Console** — Domain now verified via GSC. Explore how it can be useful: search traffic, indexing status, page performance, SEO insights for gardenmapper.ca. Could be valuable for tracking organic discovery of the app.
+- **[TODO - pre-launch] Google Play Trader Status** — Must declare trader status before Feb 27 deadline. Requires: (1) Register a business name, (2) Get a PO box for public address, (3) Return to Play Console → Advanced Settings → Trader Status → select "This is a trader account" and enter business details. Business name + address will be publicly visible to EU/UK users only.
 
 - **[TODO] Better background removal tool** - current pipeline (chroma key) struggles with ombre/gradient Gemini backgrounds. Investigate `rembg` (AI-based, local) or Remove.bg API for Rob-provided images with complex backgrounds.
 - **[TODO] Full sticker catalog audit** — fine-tooth comb of all images in `app/public/stickers/`. Process: (1) run validator to get 0-error baseline, (2) for each plant in the tray, grep catalog + packs to confirm exactly ONE entry exists, (3) cross-check that the PNG on disk matches what the catalog references (not a stale June version when Sept regen exists), (4) check for core catalog entries that have a newer pack equivalent and remove the duplicate via L119, (5) check `stickers/generated/pending/` for approved regens not yet deployed. This is the same process used 2026-11-16 but applied systematically to all plants, not just the ones Rob noticed.
@@ -393,6 +439,7 @@ cd projects/garden-planner/app && npm run dev
 - **[DONE] Load priority** - garden-first queue, full PLANT_CATALOG_TRAY coverage, search priority, 1-year cache headers. All commits live. ✅
 - **[NEXT] WebP sticker compression** - 237MB → ~38MB, 83% reduction. Q85 quality confirmed by Rob. Migration map in LESSONS.md L112. Script ready in `stickers-test/`. Resume: `resume WebP sticker compression`
   - ⚠️ **HOLD — do not start without Rob's explicit go-ahead.** This task renames every sticker `.png` → `.webp`. The Vercel deploy AND a new AAB upload must ship together or Android users lose all stickers. See L114 for full safety rules.
+- **[DONE] Music expanded to 12 tracks** — 5 new tracks added (track-08 through track-12). Shuffle on by default. First-launch plays Dream of a Garden Reprise; returning users start random. `audio_launched` localStorage flag controls first-launch detection. Commits `f88dcae`, `b4bfc86`, `47d3a62`.
 - **[DONE] Audio system** - `useAudio.js` hook live. Web Audio API, zero deps. Music playing, next/prev/shuffle working. Controls in profile dropdown. See L115. Commits `c6c74e5`. Live on web ✅
   - 7 tracks loaded in `public/sounds/music/free/` (128kbps MP3, ~16.8MB total). CDN-delivered (Vercel), WebView cache on Android.
   - SFX registered in hook but MP3 files not yet sourced (silent fail)
@@ -448,6 +495,18 @@ cd projects/garden-planner/app && npm run dev
 - **Closed test** - ≥12 testers, ≥14 days → then apply for production
 - **More modal** ✅ - `MoreModal.jsx` live. Privacy Policy + Delete Account + Visit site. Satisfies Google Play in-app requirements.
 - **AccountModal** ✅ - legal links updated (Privacy Policy + Delete Account, correct URLs)
+
+### 🔲 Low Priority
+- **[TODO] Plant request workflow** — Build end-to-end workflow for "Want us to add a plant on Garden Mapper?" form responses:
+  1. Receive new form submission (monitor `garden.mapper.app@gmail.com` or form notifications)
+  2. Generate sticker from plant name/description
+  3. Get Rob's approval on the generated sticker
+  4. Add to app + deploy to Vercel
+  5. If user included their email in the form, send them a note that their plant was added
+  - Form ID: `1acUeT_CJ3ZSmzEI4Y0j2q4tWtampGlRS94Recx7BdS8` (shared with garden.mapper.app@gmail.com as editor)
+
+### 🔲 Low Priority / Not Urgent
+- **[TODO] CIPO trademark registration** — Register "Garden Mapper" with the Canadian Intellectual Property Office. Not urgent but cheap insurance once launched. There is a UK indie developer using the same name for a related (but different) product — registration gives standing if a conflict ever arises. See ToS notes from 2026-12-03.
 
 ### 🔲 Deferred
 - **Wire `isSubscribed` from RevenueCat (Android)** - web billing live via Stripe. Android: wire `useRevenueCat().isSubscribed` when Play Billing is set up (Session D).

@@ -1,6 +1,69 @@
 # Garden Planner — Project Lessons
 _L001–L009, L016–L019, L020, L026–L028, L030–L053 archived at: `memory/deep/garden-planner/lessons-archive.md`_
 
+## L126 — Android CDN: all sticker image paths must use stickerSrc() — deploy script prunes the sticker folder (2026-12-04)
+
+**Problem:** Rock border stones, picket fence tiles, and stone picker thumbnail images in the panel were invisible on Android but worked fine on web.
+
+**Root cause:** `deploy-android.bat` (added Nov 6 2026, commit `626019b`) deletes the entire `stickers/` folder from the APK before install. Stickers are intentionally served from Vercel CDN at runtime (`https://app.gardenmapper.ca/stickers/...`). `cdnUtils.js` exports `stickerSrc(path)` which prepends the CDN base on native — but `rockBorderUtils.js`, `MobileSheet.jsx`, and `RightPanel.jsx` used raw `/stickers/...` paths directly, bypassing `stickerSrc()`. These paths resolved to `file:///android_asset/public/stickers/...` which no longer exists → silent 404 → images never load.
+
+**Additional subtlety:** `loadPicketImages()` loaded images under raw path keys while `getPicketImageCached()` looked them up under CDN-prefixed keys → cache miss every time even after the first fix pass.
+
+**How to find this in future:** When images work on web but not Android, immediately check: (1) Is the file in the pruned sticker folder? (2) Does the code use `stickerSrc()` or raw `/stickers/` paths? Run `Select-String -Path src/**/*.js,src/**/*.jsx -Pattern "'/stickers/"` to find all raw paths.
+
+**Rule:** Any file that constructs sticker image URLs — utility files, components, hooks — must use `stickerSrc()`. Never hardcode `/stickers/...` paths directly. This includes both Konva canvas image loading AND HTML `<img src=...>` elements in panels.
+
+**Reference technique:** When a feature breaks after a specific commit, use `git log --oneline -- <file>` to find what changed, then `git show <commit>` to read the diff. The deploy script pruning was introduced in `626019b` — that commit was the root cause anchor.
+
+**Files fixed:** `rockBorderUtils.js`, `MobileSheet.jsx`, `RightPanel.jsx` (commits `19563d8`, `9136a09`, `964d704`)
+
+---
+
+## L125 — Konva texture placement: React event context vs Konva event context (2026-12-03)
+
+**Problem:** Building texture patterns (`#TX:` colours) appeared transparent on first placement but worked immediately when the colour picker was tapped.
+
+**Root cause:** `img.onload` callbacks initiated from inside a **Konva stage event handler** (mouseup/touchend) silently fail to trigger a visible canvas redraw on Android WebView. The same `applyRoofStripTexture` call works fine when triggered from a **React synthetic event** (colour picker tap). The `layer.batchDraw()` runs but Konva does not visually update when the image load originates inside a Konva event context.
+
+**What didn't work:**
+- `shape.getLayer().batchDraw()` instead of `layer.batchDraw()` — same context, same failure
+- `setTimeout(0)` around `applyRoofStripTexture` — not long enough / still Konva-adjacent
+- `preloadAllTextures` + synchronous `_cachedImg` path — introduced new bugs (placeholder fill, `fillPatternOpacity` crash)
+- Placeholder fill (`#C8A882CC`) instead of `transparent` — visual regression, texture still didn't load
+
+**What works (the fix — commit `e357539`):**
+In `GardenEditor.jsx`, inside the `onModeChange('select')` callback (which runs in React context, not Konva event context), scan `structDataRef` for any building with a `#TX:` colour whose shape has `fillPriority !== 'pattern'` and call `applyColourOrTexture` using `layersRef.current.structLayer` (the live ref):
+```js
+const sl = layersRef.current.structLayer
+Object.entries(state.structDataRef.current).forEach(([sid, d]) => {
+  if (d?.type === 'building' && d.colour?.startsWith('#TX:')) {
+    const sh = sl.findOne('#' + sid)
+    if (sh && sh.fillPriority() !== 'pattern') {
+      applyColourOrTexture(sh, d.colour, sl, TEXTURE_MAP, false, d.roofRotated || false)
+    }
+  }
+})
+```
+`onModeChange('select')` fires immediately after placement, is a React callback, and uses the always-live `layersRef.current.structLayer` ref.
+
+**Standing rules:**
+1. **Never call `applyRoofStripTexture` or start `new Image()` loads directly inside a Konva event handler on Android** — `onload` may fire but canvas won't update.
+2. The working path for texture application is always: React synthetic event → `layersRef.current.structLayer` → `applyColourOrTexture`.
+3. If you need to apply a texture after a Konva-driven action (placement, dragend), schedule it via a React callback or `onModeChange`, never inline in the Konva handler.
+4. `transparent` is the correct initial fill for `#TX:` tokens — not a placeholder colour. The placeholder colour (`#C8A882CC`) creates a visual regression and was never needed.
+5. Don't layer complexity (preloaders, caches, timeouts, fallbacks) on top of a simple async pattern. When something breaks, strip back to the original clean code first, then find the one real difference.
+
+---
+
+## L124 — Android deploy command and testing target (2026-12-02)
+**What happened:** Suggested testing on localhost:5200 when Rob was explicitly testing a mobile-only change. Then ran `deploy-android.bat` without `.\ prefix` in pwsh, causing "not recognized" error.
+**Rules:**
+1. When a change is mobile-specific (MobileSheet, Capacitor, Android layout), the test target is always the **physical device via USB deploy**, not localhost.
+2. Android deploy command in pwsh: `cd C:\Users\RG\.openclaw\workspace\projects\garden-planner\app && .\deploy-android.bat`
+3. Never suggest localhost for mobile-only changes — it wastes Rob's time.
+
+---
+
 ## L123 — Always reference attached screenshots before acting (2026-11-20)
 **What happened:** Rob said "remove the garlic on the right" with a screenshot attached showing two files side by side. I acted on the text alone without reading the image, deleted the correct file instead of the wrong one.
 **Rule:** When Rob attaches an image, treat it as the authoritative context — not the text alone. Read the image first, confirm what it shows, then act. Spatial references like "the one on the left/right", "this file", "that image" always refer to the attached screenshot. Never act on ambiguous text without cross-referencing the visual.

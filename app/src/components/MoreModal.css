@@ -16,8 +16,11 @@
   border-radius: 20px;
   width: 100%;
   max-width: 360px;
+  max-height: 90dvh;
   box-shadow: 0 8px 40px rgba(0,0,0,0.18);
-  overflow: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .more-modal-header {

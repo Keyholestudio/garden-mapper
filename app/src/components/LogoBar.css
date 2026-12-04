@@ -246,7 +246,7 @@
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.18);
   min-width: 240px;
-  max-height: calc(100vh - 80px);
+  max-height: min(calc(100dvh - 70px), 90dvh);
   overflow-y: auto;
   animation: menuSlideIn 0.15s ease;
 }
