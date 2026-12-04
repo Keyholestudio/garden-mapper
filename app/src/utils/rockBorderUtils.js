@@ -1,4 +1,5 @@
 // rockBorderUtils.js — Rock border / stepping stone path tiling
+import { stickerSrc } from './cdnUtils'
 
 // ── Config presets ─────────────────────────────────────────────────────────────
 export const ROCK_BORDER_PRESETS = {
@@ -164,31 +165,31 @@ export function loadRockImage(src) {
   })
 }
 export function getRockImageCached(variant) {
-  if (variant === 'mixed-natural')   return _imgCache[MIXED_NATURAL_SRCS[0]] || null
-  if (variant === 'mixed-sandstone') return _imgCache[MIXED_SANDSTONE_SRCS[0]] || null
+  if (variant === 'mixed-natural')   return _imgCache[stickerSrc(MIXED_NATURAL_SRCS[0])] || null
+  if (variant === 'mixed-sandstone') return _imgCache[stickerSrc(MIXED_SANDSTONE_SRCS[0])] || null
   const src = ROCK_SRCS[variant || 'grey'] || ROCK_SRCS.grey
-  return _imgCache[src] || null
+  return _imgCache[stickerSrc(src)] || null
 }
 export function getRockSrc(variant) {
-  if (variant === 'mixed-natural')   return MIXED_NATURAL_SRCS[0]
-  if (variant === 'mixed-sandstone') return MIXED_SANDSTONE_SRCS[0]
-  return ROCK_SRCS[variant || 'grey'] || ROCK_SRCS.grey
+  if (variant === 'mixed-natural')   return stickerSrc(MIXED_NATURAL_SRCS[0])
+  if (variant === 'mixed-sandstone') return stickerSrc(MIXED_SANDSTONE_SRCS[0])
+  return stickerSrc(ROCK_SRCS[variant || 'grey'] || ROCK_SRCS.grey)
 }
 export function loadMixedNaturalImages() {
-  return Promise.all(MIXED_NATURAL_SRCS.map(src => loadRockImage(src)))
+  return Promise.all(MIXED_NATURAL_SRCS.map(src => loadRockImage(stickerSrc(src))))
 }
 export function getMixedNaturalImages() {
-  return MIXED_NATURAL_SRCS.map(src => _imgCache[src]).filter(Boolean)
+  return MIXED_NATURAL_SRCS.map(src => _imgCache[stickerSrc(src)]).filter(Boolean)
 }
 export function loadMixedSandstoneImages() {
-  return Promise.all(MIXED_SANDSTONE_SRCS.map(src => loadRockImage(src)))
+  return Promise.all(MIXED_SANDSTONE_SRCS.map(src => loadRockImage(stickerSrc(src))))
 }
 export function getMixedSandstoneImages() {
-  return MIXED_SANDSTONE_SRCS.map(src => _imgCache[src]).filter(Boolean)
+  return MIXED_SANDSTONE_SRCS.map(src => _imgCache[stickerSrc(src)]).filter(Boolean)
 }
 export function getPicketSrc(variant, type = 'h') {
   const entry = PICKET_SRCS[variant || 'white'] || PICKET_SRCS.white
-  return entry[type] || entry.h
+  return stickerSrc(entry[type] || entry.h)
 }
 export function getPicketImageCached(variant, type = 'h') {
   return _imgCache[getPicketSrc(variant, type)] || null
