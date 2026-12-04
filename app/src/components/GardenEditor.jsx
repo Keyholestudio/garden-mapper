@@ -2317,7 +2317,7 @@ export default function GardenEditor() {
   }
 
   return (
-    <div className={`editor-layout bp-${breakpoint}${isLandscapeMobile ? ' landscape-mobile' : ''}`}>
+    <div className={`editor-layout bp-${breakpoint}`}>
       <SubscribeModal
         isOpen={subscribeModalOpen}
         onClose={() => setSubscribeModalOpen(false)}
@@ -2536,8 +2536,8 @@ export default function GardenEditor() {
       />
 
       <div className="editor-body">
-        {/* Plant tray - desktop/tablet only; hidden in landscape mobile (MobileSheet used instead) */}
-        {!isMobile && !isLandscapeMobile && (
+        {/* Plant tray - desktop/tablet only */}
+        {!isMobile && (
           <PlantTray
             loadedImages={loadedImages}
             onPlantClick={handlePlantClick}
@@ -2586,8 +2586,8 @@ export default function GardenEditor() {
             }}
           />
           <div id="draw-hint" className="draw-hint" style={{ display: 'none' }} />
-          {/* Mobile sheet: floats over canvas; shown on portrait mobile AND landscape mobile */}
-          {(isMobile || isLandscapeMobile) && (
+          {/* Mobile sheet: floats over canvas, anchored to canvas-wrap bottom */}
+          {isMobile && (
             <MobileSheet
               loadedImages={loadedImages}
               onPlantClick={(entry) => { addRecent(entry, { defer: true }); handlePlantClick(entry) }}
@@ -2725,8 +2725,8 @@ export default function GardenEditor() {
             />
           )}
         </div>
-        {/* Right panel - desktop/tablet only; hidden in landscape mobile (MobileSheet used instead) */}
-        {!isMobile && !isLandscapeMobile && <RightPanel
+        {/* Right panel - desktop/tablet only */}
+        {!isMobile && <RightPanel
           selectedPlant={state.selectedPlant}
           selectedStruct={state.selectedStruct}
           multiSelection={state.multiSelection}
