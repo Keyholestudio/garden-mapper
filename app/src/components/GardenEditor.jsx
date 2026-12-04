@@ -905,6 +905,7 @@ export default function GardenEditor() {
         state.setDecorSubTool(null)
         triggerAutoSave()  // struct/shape just placed
         drawRockBorders(layersRef.current.structLayer, state.structDataRef, Konva)
+        drawPicketFences(layersRef.current.structLayer, state.structDataRef, Konva, layersRef.current.plantLayer)
         // Re-apply texture for any newly placed building using the live layer ref.
         // Scan structDataRef for buildings with #TX: colours whose shape has no pattern yet.
         const sl = layersRef.current.structLayer
