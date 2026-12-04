@@ -1,6 +1,13 @@
 # Garden Mapper - Project Status
 
-_Last updated: 2026-12-03 (PM — Legal session)_
+_Last updated: 2026-12-04 (PM — Landscape modal scrolling session)_
+
+### ✅ Landscape Modal Scrolling (2026-12-04 evening)
+- **Problem:** Profile dropdown, MoreModal, ExportModal, GardenSwitcher all clipped below viewport in landscape mode
+- **Fix A (commit `db7e393`):** `max-height: 90dvh` + `overflow-y: auto` on all 4 surfaces. ExportModal/GardenSwitcher: header/footer pinned, only body scrolls.
+- **Fix B (commit `8b27705`):** Profile dropdown `top` position now reads `logoBarRef.current.getBoundingClientRect().bottom + 4px` at render time instead of hardcoded `top: 90px`. Works correctly in both portrait and landscape.
+- **Code notes:** `CODE-NOTES-MENUS.md` — full reference for all menu/modal patterns
+- Deployed web + Android (✅)
 
 ### ✅ Plant Picker — New Full-Height Search Panel (2026-12-03)
 - **Problem:** Picking a plant from the search-focused expanded tray always lost the selection before placement. Root cause: `addRecent()` without `{ defer: true }` triggered synchronous re-render mid-click, killing `pendingPlantRef`. Secondary: image async load race collapsed sheet before `pendingPlantRef` was armed.
