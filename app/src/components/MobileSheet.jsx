@@ -835,12 +835,12 @@ export default function MobileSheet({
     // Rock border - simple dedicated panel
     if (d.type === 'rock-border') {
       const ROCK_VARIANTS = [
-        { id: 'grey-river',       label: 'Grey River Stone',  src: '/stickers/decor_rock-white_L_CA-US-FR-GB-AU.webp' },
-        { id: 'river-stone',      label: 'River Stone',       src: '/stickers/decor_rock-small_M_CA-US-FR-GB-AU.webp' },
-        { id: 'brown-rock',       label: 'Brown Rock',        src: '/stickers/decor_rock-medium_L_CA-US-FR-GB-AU.webp' },
-        { id: 'grey-rock',        label: 'Grey Rock',         src: '/stickers/decor_rock-large_XL_CA-US-FR-GB-AU.webp' },
-        { id: 'stepping-stone',   label: 'Stepping Stone',    src: '/stickers/decor_rock-brown_L_CA-US-FR-GB-AU.webp' },
-        { id: 'stepping-stone-2', label: 'Stepping Stone II', src: '/stickers/decor_rock-flat_L_CA-US-FR-GB-AU.webp' },
+        { id: 'grey-river',       label: 'Grey River Stone',  src: stickerSrc('/stickers/decor_rock-white_L_CA-US-FR-GB-AU.webp') },
+        { id: 'river-stone',      label: 'River Stone',       src: stickerSrc('/stickers/decor_rock-small_M_CA-US-FR-GB-AU.webp') },
+        { id: 'brown-rock',       label: 'Brown Rock',        src: stickerSrc('/stickers/decor_rock-medium_L_CA-US-FR-GB-AU.webp') },
+        { id: 'grey-rock',        label: 'Grey Rock',         src: stickerSrc('/stickers/decor_rock-large_XL_CA-US-FR-GB-AU.webp') },
+        { id: 'stepping-stone',   label: 'Stepping Stone',    src: stickerSrc('/stickers/decor_rock-brown_L_CA-US-FR-GB-AU.webp') },
+        { id: 'stepping-stone-2', label: 'Stepping Stone II', src: stickerSrc('/stickers/decor_rock-flat_L_CA-US-FR-GB-AU.webp') },
         { id: 'mixed-natural',    label: 'Mixed Natural',    mixed: 'natural' },
         { id: 'mixed-sandstone',  label: 'Mixed Sandstone',  mixed: 'sandstone' },
       ]
@@ -860,17 +860,17 @@ export default function MobileSheet({
               >
                 {v.mixed === 'natural' ? (
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', width: '100%', height: '100%', borderRadius: 6, overflow: 'hidden' }}>
-                    <img src='/stickers/decor_rock-small_M_CA-US-FR-GB-AU.webp'  alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    <img src='/stickers/decor_rock-medium_L_CA-US-FR-GB-AU.webp' alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    <img src='/stickers/decor_rock-large_XL_CA-US-FR-GB-AU.webp' alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    <img src='/stickers/decor_rock-white_L_CA-US-FR-GB-AU.webp'  alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={stickerSrc('/stickers/decor_rock-small_M_CA-US-FR-GB-AU.webp')}  alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={stickerSrc('/stickers/decor_rock-medium_L_CA-US-FR-GB-AU.webp')} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={stickerSrc('/stickers/decor_rock-large_XL_CA-US-FR-GB-AU.webp')} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={stickerSrc('/stickers/decor_rock-white_L_CA-US-FR-GB-AU.webp')}  alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   </div>
                 ) : v.mixed === 'sandstone' ? (
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', width: '100%', height: '100%', borderRadius: 6, overflow: 'hidden' }}>
-                    <img src='/stickers/decor_rock-brown_L_CA-US-FR-GB-AU.webp' alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    <img src='/stickers/decor_rock-flat_L_CA-US-FR-GB-AU.webp'  alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    <img src='/stickers/decor_rock-flat_L_CA-US-FR-GB-AU.webp'  alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    <img src='/stickers/decor_rock-brown_L_CA-US-FR-GB-AU.webp' alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={stickerSrc('/stickers/decor_rock-brown_L_CA-US-FR-GB-AU.webp')} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={stickerSrc('/stickers/decor_rock-flat_L_CA-US-FR-GB-AU.webp')}  alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={stickerSrc('/stickers/decor_rock-flat_L_CA-US-FR-GB-AU.webp')}  alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={stickerSrc('/stickers/decor_rock-brown_L_CA-US-FR-GB-AU.webp')} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   </div>
                 ) : (
                   <img src={v.src} alt={v.label} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', borderRadius: 6 }} />
