@@ -286,7 +286,7 @@ export function applyColourOrTexture(shape, colour, layer, TEXTURE_MAP, opaque =
   }
 }
 
-export function applyHedgeTexture(shape, layer) {
+function applyHedgeTexture(shape, layer) {
   const img = new window.Image()
   img.onload = () => {
     shape.fillPriority('pattern')
@@ -547,9 +547,7 @@ export function closeFreeShape({
     })
   } else {
     const flat = freePts.flatMap(p => [p.x, p.y])
-    // For hedges, store the texture colour token (not strokeC which is 'transparent') so the colour picker shows the correct default selection
-    const storedColour = (type === 'hedge') ? HEDGE_COLOURS[0] : style.strokeC
-    structDataRef.current[id] = { type, colour: storedColour, label, pathWidth: isUnderground ? undergroundWidth : defaultPathWidth, tension, opacity }
+    structDataRef.current[id] = { type, colour: style.strokeC, label, pathWidth: isUnderground ? undergroundWidth : defaultPathWidth, tension, opacity }
     shape = new Konva.Line({
       id, points: flat, tension, closed: closedShape,
       fill: style.fillC, stroke: style.strokeC, strokeWidth: style.sWidth,

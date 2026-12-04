@@ -25,7 +25,7 @@ import MoreModal      from './MoreModal'
 import RestorePrompt from './RestorePrompt'
 import { seedDreamGarden, fetchDreamGardenUpdate } from '../hooks/useDreamGarden'
 import { softDeleteCloudGarden } from '../supabase'
-import { addRectStruct, isFreeMode, applyColourOrTexture, applyRoofStripTexture, refreshRoofStripTexture, applyPathTexture, updatePathTextureWidth, tryMergeRects, applyHedgeTexture } from '../utils/drawUtils'
+import { addRectStruct, isFreeMode, applyColourOrTexture, applyRoofStripTexture, refreshRoofStripTexture, applyPathTexture, updatePathTextureWidth, tryMergeRects } from '../utils/drawUtils'
 import { drawRockBorders, buildRockBorderGroup, drawPicketFences, buildPicketFenceGroup, refreshPicketFenceGroup } from '../utils/rockBorderUtils'
 import { useBreakpoint } from '../hooks/useBreakpoint'
 import { useRecentPlants } from '../hooks/useRecentPlants'
@@ -905,8 +905,8 @@ export default function GardenEditor() {
         state.setDecorSubTool(null)
         triggerAutoSave()  // struct/shape just placed
         drawRockBorders(layersRef.current.structLayer, state.structDataRef, Konva)
-        // Re-apply texture for any newly placed building/hedge using the live layer ref.
-        // This runs in React (onModeChange) context, not inside a Konva event — img.onload redraws correctly on Android.
+        // Re-apply texture for any newly placed building using the live layer ref.
+        // Scan structDataRef for buildings with #TX: colours whose shape has no pattern yet.
         const sl = layersRef.current.structLayer
         if (sl) {
           Object.entries(state.structDataRef.current).forEach(([sid, d]) => {
@@ -914,13 +914,6 @@ export default function GardenEditor() {
               const sh = sl.findOne('#' + sid)
               if (sh && sh.fillPriority() !== 'pattern') {
                 applyColourOrTexture(sh, d.colour, sl, TEXTURE_MAP, false, d.roofRotated || false)
-              }
-            }
-            // Hedges (line and rect) default to #TX:hedge texture — same Android redraw fix as buildings
-            if ((d?.type === 'hedge' || d?.type === 'hedge-sq') && d.colour === '#TX:hedge') {
-              const sh = sl.findOne('#' + sid)
-              if (sh && sh.fillPriority() !== 'pattern') {
-                applyHedgeTexture(sh, sl)
               }
             }
           })
