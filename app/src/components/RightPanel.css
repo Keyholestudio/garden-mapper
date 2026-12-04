@@ -5,7 +5,7 @@
   border: 1.5px solid #11502A;
   border-radius: 14px;
   padding: 10px 10px;
-  flex-shrink: 1;
+  flex-shrink: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

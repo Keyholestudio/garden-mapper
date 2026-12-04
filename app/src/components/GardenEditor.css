@@ -159,17 +159,13 @@
 .cloud-update-btn--dismiss:hover { background: rgba(255,255,255,0.25); }
 
 /* ── Landscape mobile layout (phone rotated, bp-tablet width but short height) ── */
-/* Right panel: narrower + compact so it fits in ~290px of vertical space          */
+/* Right panel: compact margin/padding to fit in ~290px of vertical space           */
 .landscape-mobile .right-panel {
   width: 160px;
   min-width: 120px;
   margin: 6px 4px;
   padding: 6px 6px;
   gap: 4px;
-}
-/* Plant tray: narrower to give canvas more room */
-.landscape-mobile .plant-tray {
-  width: 140px;
 }
 /* Tool menu buttons: compact sizing (mirrors bp-mobile rules) */
 .landscape-mobile .tool-menu-btn {
