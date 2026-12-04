@@ -1,0 +1,155 @@
+/* MobilePlantPicker.css — Full-height plant picker, renders as the bottom sheet */
+
+.mpp-sheet {
+  position: absolute;
+  top: -4px;   /* small overlap to cover any gap at the logo bar boundary */
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-top: 1.5px solid #11502A;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.13);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* Handle bar — reuses mobile-edit-back-inline / mobile-sheet-toggle / mobile-edit-undo-inline */
+.mpp-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;        /* explicit height so absolute-positioned Back/Undo have an anchor */
+  flex-shrink: 0;
+  position: relative;
+  border-bottom: 1px solid #e8f5e9;
+}
+
+/* Search input */
+.mpp-search-row {
+  padding: 8px 12px 4px;
+  flex-shrink: 0;
+}
+
+.mpp-search {
+  width: 100%;
+  padding: 8px 14px;
+  border: 1.5px solid #a5d6a7;
+  border-radius: 20px;
+  background: #f9fbe7;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+.mpp-search:focus { border-color: #558B2F; }
+
+/* Filter chips — horizontal scroll row */
+.mpp-filters {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 12px 6px;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+.mpp-filters::-webkit-scrollbar { display: none; }
+
+.mpp-chip {
+  flex-shrink: 0;
+  background: #f1f8e9;
+  border: 1.5px solid #a5d6a7;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #2a3d1a;
+  padding: 5px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s, border-color .12s;
+}
+.mpp-chip:hover { background: #c8e6c9; }
+.mpp-chip.active {
+  background: #11502A;
+  border-color: #11502A;
+  color: #fff;
+}
+
+/* Plant grid — 3 columns, fills remaining height */
+.mpp-grid {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  padding: 4px 8px 16px;
+  align-content: start;
+}
+
+.mpp-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .1s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.mpp-item:active { background: #e8f5e9; }
+
+.mpp-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.mpp-item img.mpp-img-loading {
+  opacity: 0.4;
+}
+
+.mpp-item span {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #2a3d1a;
+  text-align: center;
+  line-height: 1.2;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* No results */
+.mpp-no-results {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 16px;
+  font-size: 13px;
+  color: #666;
+  text-align: center;
+}
+
+.mpp-clear-filter {
+  background: none;
+  border: 1.5px solid #a5d6a7;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #11502A;
+  padding: 5px 14px;
+  cursor: pointer;
+}
