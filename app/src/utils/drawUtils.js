@@ -274,7 +274,7 @@ export function applyColourOrTexture(shape, colour, layer, TEXTURE_MAP, opaque =
       shape.fillPriority('pattern')
       shape.fillPatternImage(img)
       shape.fillPatternRepeat('repeat')
-      shape.opacity(0.1)
+      shape.opacity(1)
       layer?.batchDraw()
     }
     img.src = txInfo.src
@@ -282,6 +282,7 @@ export function applyColourOrTexture(shape, colour, layer, TEXTURE_MAP, opaque =
     shape.fillPriority('color')
     shape.fillPatternImage(null)
     shape.fill((colour || '#8B6340') + (opaque ? 'FF' : 'CC'))
+    shape.opacity(1)
     layer?.batchDraw()
   }
 }
