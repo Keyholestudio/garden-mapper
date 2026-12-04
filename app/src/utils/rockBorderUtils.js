@@ -199,8 +199,9 @@ export function loadPicketImage(src) {
 }
 export function loadPicketImages(variant) {
   // Preload both H and V tiles for a given variant
+  // Must use stickerSrc() so cache keys match getPicketImageCached() lookups on Android
   const entry = PICKET_SRCS[variant || 'white'] || PICKET_SRCS.white
-  return Promise.all([loadRockImage(entry.h), loadRockImage(entry.v)])
+  return Promise.all([loadRockImage(stickerSrc(entry.h)), loadRockImage(stickerSrc(entry.v))])
 }
 
 // ── Seeded PRNG ───────────────────────────────────────────────────────────────
