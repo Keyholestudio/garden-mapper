@@ -1,28 +1,31 @@
 // exportUtils.js — PDF export for Garden Mapper
 // Renders garden canvas with numbered plant callouts + legend table
 // Uses jsPDF for PDF generation, Konva stage.toDataURL() for canvas capture
-// On Android (Capacitor): saves via @capacitor/filesystem to Downloads folder
+// On Android (Capacitor): writes to Cache dir (no permissions needed) then triggers share sheet
 
 import { jsPDF } from 'jspdf'
 import { Filesystem, Directory } from '@capacitor/filesystem'
+import { Share } from '@capacitor/share'
 
-// ── Android save helper ───────────────────────────────────────────────────────
-// Requests storage permission then saves base64 PDF to Documents folder
-async function saveToAndroidDownloads(base64Data, filename) {
-  // Request write permission (required on Android < 10; safe to call on 10+)
-  const perm = await Filesystem.requestPermissions()
-  if (perm.publicStorage !== 'granted') {
-    throw new Error('Storage permission denied')
-  }
+// ── Android share helper ──────────────────────────────────────────────────────
+// Writes PDF to app cache (always writable, no permissions needed on any Android version)
+// then triggers the native share sheet so the user can save to Files, Drive, etc.
+async function shareAndroidPDF(base64Data, filename, title) {
   // Strip the data URI prefix if present
   const b64 = base64Data.replace(/^data:[^;]+;base64,/, '')
+  // Write to cache — no permission dialog, works on Android 10–14
   const result = await Filesystem.writeFile({
     path: filename,
     data: b64,
-    directory: Directory.Documents,
+    directory: Directory.Cache,
     recursive: true,
   })
-  return result.uri
+  // Trigger native share sheet (Save to Files, Drive, WhatsApp, etc.)
+  await Share.share({
+    title,
+    url: result.uri,
+    dialogTitle: 'Save your Garden Plan',
+  })
 }
 
 // jsPDF letter page in pts: 612 × 792
@@ -293,8 +296,7 @@ export async function exportOnePage(stage, plantLayer, plantDataRef, propBoundsR
   if (window.Capacitor?.isNativePlatform()) {
     const filename = `${gardenName || 'garden'}-plan.pdf`
     const base64 = doc.output('datauristring')
-    const uri = await saveToAndroidDownloads(base64, filename)
-    alert(`Saved to Documents:\n${filename}`)
+    await shareAndroidPDF(base64, filename, 'Garden Plan')
   } else {
     doc.save(`${gardenName || 'garden'}-plan.pdf`)
   }
@@ -348,8 +350,7 @@ export async function exportFourPage(stage, plantLayer, plantDataRef, propBounds
   if (window.Capacitor?.isNativePlatform()) {
     const filename = `${gardenName || 'garden'}-plan-tiled.pdf`
     const base64 = doc.output('datauristring')
-    const uri = await saveToAndroidDownloads(base64, filename)
-    alert(`Saved to Documents:\n${filename}`)
+    await shareAndroidPDF(base64, filename, 'Garden Plan — Tiled')
   } else {
     doc.save(`${gardenName || 'garden'}-plan-tiled.pdf`)
   }
