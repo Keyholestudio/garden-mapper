@@ -904,8 +904,17 @@ export default function GardenEditor() {
         state.setWaterSubTool(null)
         state.setDecorSubTool(null)
         triggerAutoSave()  // struct/shape just placed
-        drawRockBorders(layersRef.current.structLayer, state.structDataRef, Konva)
-        drawPicketFences(layersRef.current.structLayer, state.structDataRef, Konva, layersRef.current.plantLayer)
+        // Defer rock border + picket fence draws by one task (setTimeout 0) so batchDraw()
+        // runs outside the Konva touch event stack. On Android WebView, batchDraw() called
+        // from inside an async Promise chain (even from React context) silently fails to
+        // repaint when the chain originated in a Konva event. A fresh task guarantees paint.
+        const _sl = layersRef.current.structLayer
+        const _pl = layersRef.current.plantLayer
+        const _sdr = state.structDataRef
+        setTimeout(() => {
+          drawRockBorders(_sl, _sdr, Konva)
+          drawPicketFences(_sl, _sdr, Konva, _pl)
+        }, 0)
         // Re-apply texture for any newly placed building using the live layer ref.
         // Scan structDataRef for buildings with #TX: colours whose shape has no pattern yet.
         const sl = layersRef.current.structLayer
