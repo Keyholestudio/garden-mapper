@@ -1,6 +1,49 @@
 # Garden Planner — Project Lessons
 _L001–L009, L016–L019, L020, L026–L028, L030–L053 archived at: `memory/deep/garden-planner/lessons-archive.md`_
 
+## G-048 — Installing new npm packages requires .npmrc + verify Vercel before pushing (2026-12-04)
+
+**Problem:** Installing `@capacitor/share` with `--legacy-peer-deps` locally wrote a `package-lock.json` that Vercel couldn't resolve — `npm install` exited with 1, causing 3 consecutive Vercel production build failures.
+
+**Root cause:** Vercel runs plain `npm install` with no flags. When a package requires `--legacy-peer-deps` locally, that constraint must be committed to the repo via `.npmrc` before pushing, otherwise Vercel fails.
+
+**Fix:** Create `app/.npmrc` with `legacy-peer-deps=true` and commit it alongside the `package.json` / `package-lock.json` changes.
+
+**Rule — mandatory checklist before pushing any new npm install:**
+1. If `npm install <pkg>` required `--legacy-peer-deps`, immediately create/update `app/.npmrc` with `legacy-peer-deps=true`
+2. Run `npm run build` locally — confirm it passes before pushing
+3. Push `.npmrc` + `package.json` + `package-lock.json` in the same commit as the feature
+4. Never push a package-lock.json change without confirming the local build is clean first
+
+**Cost of getting this wrong:** Every push triggers a Vercel deploy. A broken `package-lock.json` cascades — every subsequent commit also fails until `.npmrc` is added.
+
+---
+
+## G-050 — Landscape layout: DO NOT touch without debug overlay on physical device first (2026-12-04)
+
+**What happened:** Rob reported the right tool panel was missing in landscape after `db7e393`. I made 3 consecutive fix attempts without understanding the actual cause, each one breaking something new:
+1. Added `.landscape-mobile` CSS class + accidentally narrowed the plant tray
+2. Changed `flex-shrink: 1` → `flex-shrink: 0` on `.right-panel` — panel then pushed off-screen in PORTRAIT
+3. Switched landscape to use MobileSheet (hid plant tray + right panel) — wrong UX entirely
+
+All 3 reverted. Total damage: 5 Vercel failures, 4 bad Android deploys, Rob's time wasted.
+
+**Root rule:** Before ANY landscape layout fix — add a temporary debug overlay showing `innerWidth`, `innerHeight`, `isMobile`, `isLandscapeMobile`, and `logoBar.clientHeight` on the device. Confirm actual values. THEN write one targeted fix. Never chain layout changes without physical device confirmation between each one.
+
+**What landscape is supposed to be:** Tablet layout (plant tray LEFT + canvas CENTER + right panel RIGHT). NOT mobile layout. MobileSheet does NOT render in landscape. See `CODE-NOTES-LANDSCAPE.md` for full reference.
+
+---
+
+## G-049 — flex-shrink:1 on a flex child with competing flex:1 sibling can collapse it to zero (2026-12-04)
+
+**Problem:** RightPanel disappeared in landscape on Android. `canvas-wrap` has `flex: 1` (greedy), `right-panel` had `flex-shrink: 1` — canvas consumed all available space, squeezing the panel off-screen.
+
+**Rule:** Any panel/sidebar that must always be visible in a flex row layout should use `flex-shrink: 0`. Only the main content area (canvas) should have `flex: 1`. Sidebars with `flex-shrink: 1` are invisible failure modes waiting for a narrower viewport.
+
+**Fix:** `flex-shrink: 0` on `.right-panel` (commit `989eeea`).
+
+---
+
 ## L126 — Android CDN: all sticker image paths must use stickerSrc() — deploy script prunes the sticker folder (2026-12-04)
 
 **Problem:** Rock border stones, picket fence tiles, and stone picker thumbnail images in the panel were invisible on Android but worked fine on web.
