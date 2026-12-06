@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import './SignInModal.css';
 
-export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMagicLink }) {
+export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMagicLink, onUpgradePro }) {
   const [email, setEmail] = useState('');
   const [emailSent, setEmailSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -47,8 +47,8 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
       <div className="signin-modal">
         <div className="signin-modal-header">
           <div className="signin-modal-titles">
-            <h2 className="signin-modal-title">Sign In</h2>
-            <p className="signin-modal-subtitle">Back up your garden</p>
+            <h2 className="signin-modal-title">Welcome Back</h2>
+            <p className="signin-modal-subtitle signin-modal-subtitle--dark">Sign in to access your gardens</p>
           </div>
           <button className="signin-modal-close" onClick={handleClose} aria-label="Close">✕</button>
         </div>
@@ -91,7 +91,8 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
               </button>
 
               <p className="signin-modal-note">
-                Sign in to back up your garden to the cloud.
+                Not a Pro member yet?{' '}
+                <button className="signin-upgrade-link" onClick={onUpgradePro}>Upgrade to Pro</button>
               </p>
             </>
           ) : (

@@ -2336,6 +2336,7 @@ export default function GardenEditor() {
         onClose={() => setSignInModalOpen(false)}
         onSignInGoogle={() => { signInWithGoogle(); setSignInModalOpen(false); }}
         onSendMagicLink={sendMagicLink}
+        onUpgradePro={() => { setSignInModalOpen(false); setSubscribeModalOpen(true); }}
       />
 
       {/* Account modal */}
