@@ -23,6 +23,7 @@
 
 .canvas-wrap {
   flex: 1;
+  min-width: 0;       /* prevents Konva stage intrinsic size from blocking right panel */
   position: relative;
   display: flex;
   flex-direction: column;
