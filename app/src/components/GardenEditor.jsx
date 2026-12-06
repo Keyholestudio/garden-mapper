@@ -2317,7 +2317,7 @@ export default function GardenEditor() {
   }
 
   return (
-    <div className={`editor-layout bp-${breakpoint}`}>
+    <div className={`editor-layout bp-${breakpoint}${isLandscapeMobile ? ' landscape-mobile' : ''}`}>
       <SubscribeModal
         isOpen={subscribeModalOpen}
         onClose={() => setSubscribeModalOpen(false)}
