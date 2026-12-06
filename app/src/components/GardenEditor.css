@@ -82,12 +82,22 @@
 /* Wider right panel */
 .bp-tablet .right-panel {
   width: 220px;
-  flex-shrink: 0;
 }
 
-/* Lock plant tray so canvas can't squeeze it off-screen on tablet/landscape */
-.bp-tablet .plant-tray {
+/* ── Landscape mobile overrides (phone sideways = bp-tablet + short screen) ── */
+/* Lock sidebars so canvas can't squeeze them off-screen */
+.bp-tablet.landscape-mobile .plant-tray {
+  width: 140px;
+  min-width: 140px;
   flex-shrink: 0;
+}
+.bp-tablet.landscape-mobile .right-panel {
+  width: 180px;
+  min-width: 180px;
+  flex-shrink: 0;
+}
+.bp-tablet.landscape-mobile .editor-body {
+  overflow: hidden;
 }
 
 /* Larger tool + subtool buttons for finger tapping */
