@@ -2322,7 +2322,18 @@ export default function GardenEditor() {
       <SubscribeModal
         isOpen={subscribeModalOpen}
         onClose={() => setSubscribeModalOpen(false)}
-        onSubscribe={(plan) => { setSubscribeModalOpen(false); purchase(plan) }}
+        onSubscribe={(plan) => {
+          if (!user) {
+            // Not signed in — show sign-in first, subscribe after
+            setSubscribeModalOpen(false)
+            setSignInModalOpen(true)
+            return
+          }
+          setSubscribeModalOpen(false)
+          purchase(plan)
+        }}
+        loading={checkoutLoading}
+        error={stripeError}
       />
 
       {/* More modal */}
