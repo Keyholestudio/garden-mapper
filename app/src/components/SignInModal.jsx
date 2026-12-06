@@ -91,7 +91,7 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
               </button>
 
               <p className="signin-modal-note">
-                Sign in to back up your garden and sync across devices.
+                Sign in to back up your garden to the cloud.
               </p>
             </>
           ) : (
