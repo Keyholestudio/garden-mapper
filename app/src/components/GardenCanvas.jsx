@@ -38,6 +38,7 @@ const LAWN_TEXTURES_ENABLED = false
 function loadTexture(src) {
   return new Promise((resolve) => {
     const img = new window.Image()
+    img.crossOrigin = 'anonymous'  // prevent canvas taint — required for stage.toDataURL() in PDF export
     img.onload = () => resolve(img)
     img.onerror = () => resolve(null)
     img.src = src

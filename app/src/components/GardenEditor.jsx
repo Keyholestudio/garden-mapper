@@ -210,6 +210,7 @@ export default function GardenEditor() {
       let attempt = 0
       const try_ = () => {
         const img = new Image()
+        img.crossOrigin = 'anonymous'  // prevent canvas taint for PDF export
         img.onload  = () => resolve(img)
         img.onerror = () => {
           attempt++

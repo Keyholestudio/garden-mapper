@@ -362,7 +362,7 @@ function loadImage(src) {
     const img = new Image()
     img.crossOrigin = 'anonymous'  // prevent canvas taint on Android WebView
     img.onload  = () => resolve(img)
-    img.onerror = reject
+    img.onerror = (e) => reject(new Error(`Image load failed: ${src?.slice(0, 80)} (${e?.type || 'error'})`))
     img.src     = src
   })
 }
