@@ -10,9 +10,9 @@ import './SubscribeModal.css';
 
 const FEATURES = [
   '🌿 Unlimited gardens',
-  '☁️ Cross-device sync',
-  '🌱 Full plant catalog',
-  '📦 Future plant pack discounts',
+  '📱🖥️ Cross-device sync',
+  '🐝 Unlock all Garden Friends',
+  '📤 Gardens are backed up',
 ];
 
 /**
