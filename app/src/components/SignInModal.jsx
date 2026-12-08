@@ -1,6 +1,6 @@
 // SignInModal.jsx — Sign In options modal
 // Web: sends magic link (user clicks link in email, signs in on web)
-// Native: sends 6-digit OTP code (user types code in app, signs in without leaving app)
+// Native: sends 8-digit OTP code (user types code in app, signs in without leaving app)
 
 import { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
@@ -40,7 +40,7 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
 
   async function handleVerifyOtp(e) {
     e.preventDefault();
-    if (!otp.trim() || otp.length < 6) return;
+    if (!otp.trim() || otp.length < 8) return;
     setVerifying(true);
     setError(null);
     try {
@@ -79,14 +79,14 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
             <form className="signin-email-form" onSubmit={handleVerifyOtp}>
               <div className="signin-email-sent-icon">📬</div>
               <p className="signin-email-form-label">
-                Enter the 6-digit code sent to <strong>{email}</strong>.
+                Enter the 8-digit code sent to <strong>{email}</strong>.
               </p>
               <input
                 type="number"
                 className="signin-email-input signin-otp-input"
-                placeholder="000000"
+                placeholder="00000000"
                 value={otp}
-                onChange={e => setOtp(e.target.value.slice(0, 6))}
+                onChange={e => setOtp(e.target.value.slice(0, 8))}
                 inputMode="numeric"
                 pattern="[0-9]*"
                 autoFocus
@@ -96,7 +96,7 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
               <button
                 type="submit"
                 className="signin-btn signin-btn--primary"
-                disabled={verifying || otp.length < 6}
+                disabled={verifying || otp.length < 8}
               >
                 {verifying ? 'Verifying…' : 'Verify Code'}
               </button>
@@ -154,7 +154,7 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
             <form className="signin-email-form" onSubmit={handleSendLink}>
               <p className="signin-email-form-label">
                 {isNative
-                  ? "Enter your email and we'll send you a 6-digit sign-in code."
+                  ? "Enter your email and we'll send you a 8-digit sign-in code."
                   : "Enter your email and we'll send you a sign-in link — no password needed."}
               </p>
               <input
