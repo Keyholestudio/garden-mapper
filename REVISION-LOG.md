@@ -5,6 +5,19 @@ _History for v1–v7 and Phases 1–6 archived at: `memory/deep/garden-planner/r
 
 ---
 
+## v1.3 — Pending (next AAB build)
+
+| Change | Commit | Status |
+|--------|--------|--------|
+| feat(auth): OTP code sign-in for native, magic link for web | `b0ad1a3` | ⏳ next AAB |
+| fix(auth): OTP is 8 digits not 6 | `8a26ea1` | ⏳ next AAB |
+| fix(export): crossOrigin=anonymous on all texture loads — fixes PDF export | `9f40df1` | ⏳ next AAB |
+| fix(copy): SignInModal — Welcome Back, sign in to access your gardens, Upgrade to Pro link | `45f8c97` | ⏳ next AAB |
+| fix(copy): SubscribeModal feature list — Garden Friends + backed up | `ad4b020` | ⏳ next AAB |
+| docs: CODE-NOTES-AUTH.md added | `11c1069` | ⏳ next AAB |
+
+---
+
 ## Pending for AAB v3 (target: ~Dec 9, 2026 — after Closed Testing window)
 _Changes deployed to web + debug APK. Held back from Play Store during Closed Testing per L114._
 
