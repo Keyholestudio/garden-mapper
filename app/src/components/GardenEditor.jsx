@@ -139,7 +139,7 @@ export default function GardenEditor() {
     showConflictPrompt, conflictGardens, resolveConflictLoadCloud, resolveConflictKeepLocal,
     ghostGardens, loadGhostGarden, deleteGhostGarden,
     cloudUpdateAvailable, dismissCloudUpdate, applyCloudUpdate,
-    syncToCloud, syncStatus, signInWithGoogle, sendMagicLink, signOut,
+    syncToCloud, syncStatus, signInWithGoogle, sendMagicLink, verifyOtp, signOut,
   } = useAuth({
     getLocalGardens: () => readGardens(),
     getIsSubscribed: () => isSubscribedRef.current,
@@ -2336,6 +2336,7 @@ export default function GardenEditor() {
         onClose={() => setSignInModalOpen(false)}
         onSignInGoogle={() => { signInWithGoogle(); setSignInModalOpen(false); }}
         onSendMagicLink={sendMagicLink}
+        onVerifyOtp={verifyOtp}
         onUpgradePro={() => { setSignInModalOpen(false); setSubscribeModalOpen(true); }}
       />
 

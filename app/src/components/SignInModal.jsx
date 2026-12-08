@@ -1,15 +1,20 @@
 // SignInModal.jsx — Sign In options modal
-// Shows Google sign-in and magic link (passwordless email) options.
-// Triggered from the profile dropdown when user is signed out.
+// Web: sends magic link (user clicks link in email, signs in on web)
+// Native: sends 6-digit OTP code (user types code in app, signs in without leaving app)
 
 import { useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import './SignInModal.css';
 
-export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMagicLink, onUpgradePro }) {
-  const [email, setEmail] = useState('');
-  const [emailSent, setEmailSent] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+const isNative = Capacitor.isNativePlatform();
+
+export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMagicLink, onVerifyOtp, onUpgradePro }) {
+  const [email, setEmail]               = useState('');
+  const [otp, setOtp]                   = useState('');
+  const [emailSent, setEmailSent]       = useState(false);
+  const [loading, setLoading]           = useState(false);
+  const [verifying, setVerifying]       = useState(false);
+  const [error, setError]               = useState(null);
   const [showEmailForm, setShowEmailForm] = useState(false);
 
   if (!isOpen) return null;
@@ -33,9 +38,24 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
     }
   }
 
+  async function handleVerifyOtp(e) {
+    e.preventDefault();
+    if (!otp.trim() || otp.length < 6) return;
+    setVerifying(true);
+    setError(null);
+    try {
+      await onVerifyOtp(email.trim(), otp.trim());
+      handleClose(); // success — close modal, auth state updates automatically
+    } catch (err) {
+      setError(err.message || 'Invalid code. Please check and try again.');
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   function handleClose() {
-    // Reset state on close
     setEmail('');
+    setOtp('');
     setEmailSent(false);
     setError(null);
     setShowEmailForm(false);
@@ -54,8 +74,42 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
         </div>
 
         <div className="signin-modal-body">
-          {emailSent ? (
-            /* ── Success state ── */
+          {emailSent && isNative ? (
+            /* ── Native: OTP code entry ── */
+            <form className="signin-email-form" onSubmit={handleVerifyOtp}>
+              <div className="signin-email-sent-icon">📬</div>
+              <p className="signin-email-form-label">
+                Enter the 6-digit code sent to <strong>{email}</strong>.
+              </p>
+              <input
+                type="number"
+                className="signin-email-input signin-otp-input"
+                placeholder="000000"
+                value={otp}
+                onChange={e => setOtp(e.target.value.slice(0, 6))}
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoFocus
+                required
+              />
+              {error && <div className="signin-email-error">{error}</div>}
+              <button
+                type="submit"
+                className="signin-btn signin-btn--primary"
+                disabled={verifying || otp.length < 6}
+              >
+                {verifying ? 'Verifying…' : 'Verify Code'}
+              </button>
+              <button
+                type="button"
+                className="signin-btn signin-btn--secondary"
+                onClick={() => { setEmailSent(false); setOtp(''); setError(null); }}
+              >
+                Resend Code
+              </button>
+            </form>
+          ) : emailSent && !isNative ? (
+            /* ── Web: magic link sent confirmation ── */
             <div className="signin-email-sent">
               <div className="signin-email-sent-icon">✉️</div>
               <div className="signin-email-sent-title">Check your inbox</div>
@@ -96,10 +150,12 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
               </p>
             </>
           ) : (
-            /* ── Email form ── */
+            /* ── Email input form ── */
             <form className="signin-email-form" onSubmit={handleSendLink}>
               <p className="signin-email-form-label">
-                Enter your email and we'll send you a sign-in link — no password needed.
+                {isNative
+                  ? "Enter your email and we'll send you a 6-digit sign-in code."
+                  : "Enter your email and we'll send you a sign-in link — no password needed."}
               </p>
               <input
                 type="email"
@@ -116,7 +172,7 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
                 className="signin-btn signin-btn--primary"
                 disabled={loading || !email.trim()}
               >
-                {loading ? 'Sending…' : 'Send Sign-In Link'}
+                {loading ? 'Sending…' : isNative ? 'Send Code' : 'Send Sign-In Link'}
               </button>
               <button
                 type="button"

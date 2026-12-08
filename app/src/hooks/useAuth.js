@@ -566,12 +566,34 @@ export function useAuth({ getLocalGardens, setLocalGardens, getIsSubscribed = ()
     return () => { handle?.remove(); };
   }, []);
 
-  // ── Magic link (passwordless email sign-in) ────────────────────
+  // ── Magic link (web) / OTP code (native) ────────────────────
+  // Web: sends a clickable magic link (emailRedirectTo set)
+  // Native: sends a 6-digit OTP code (no emailRedirectTo = Supabase sends code)
   const sendMagicLink = useCallback(async (email) => {
-    const redirectTo = isNative ? APP_REDIRECT_URL : WEB_REDIRECT_URL;
-    const { error } = await supabase.auth.signInWithOtp({
+    if (isNative) {
+      // Native: request OTP code (no redirect URL = Supabase sends 6-digit code)
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true },
+      });
+      if (error) throw error;
+    } else {
+      // Web: magic link with redirect
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: WEB_REDIRECT_URL },
+      });
+      if (error) throw error;
+    }
+  }, []);
+
+  // ── Verify OTP code (native only) ───────────────────────────────
+  // Called after user enters the 6-digit code in the modal
+  const verifyOtp = useCallback(async (email, token) => {
+    const { error } = await supabase.auth.verifyOtp({
       email,
-      options: { emailRedirectTo: redirectTo },
+      token,
+      type: 'email',
     });
     if (error) throw error;
   }, []);
@@ -607,6 +629,7 @@ export function useAuth({ getLocalGardens, setLocalGardens, getIsSubscribed = ()
     syncStatus,
     signInWithGoogle,
     sendMagicLink,
+    verifyOtp,
     signOut,
   };
 }
