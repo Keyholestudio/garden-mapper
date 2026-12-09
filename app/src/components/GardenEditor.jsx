@@ -214,7 +214,6 @@ export default function GardenEditor() {
       let attempt = 0
       const try_ = () => {
         const img = new Image()
-        img.crossOrigin = 'anonymous'  // prevent canvas taint for PDF export
         img.onload  = () => resolve(img)
         img.onerror = () => {
           attempt++
@@ -1039,8 +1038,22 @@ export default function GardenEditor() {
     // Do NOT clear decorSubTool here - keep it set so the button stays highlighted
     // It will be cleared after placement or when mode changes
     pendingPlantRef.current = null  // cancel any previous pending decor
+    // Prioritize this decor item + all its variants in the shared image queue
+    if (entry.decorGroup && DECOR_VARIANTS[entry.decorGroup]) {
+      const variantKeys = DECOR_VARIANTS[entry.decorGroup].map(v => v.key || v.src?.split('/').pop()?.replace('.webp',''))
+      prioritizeImages([entry.key, ...variantKeys.filter(Boolean)])
+    } else {
+      prioritizeImages([entry.key])
+    }
+    // Use already-loaded image from shared cache if available, otherwise load fresh
+    const cached = loadedImagesRef.current[entry.key]
+    if (cached) {
+      pendingPlantRef.current = { ...entry, _img: cached }
+      return
+    }
     const img = new Image()
     img.onload = () => {
+      loadedImagesRef.current[entry.key] = img
       pendingPlantRef.current = { ...entry, _img: img }
     }
     img.onerror = () => console.warn('Decor sticker not found:', entry.src)
