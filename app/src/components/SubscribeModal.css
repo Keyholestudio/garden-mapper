@@ -44,7 +44,7 @@
 /* Scrollable content area */
 .subscribe-modal-body {
   flex: 1;
-  overflow-y: auto;
+  overflow-y: hidden;
   padding: 10px 28px 24px;
   display: flex;
   flex-direction: column;
