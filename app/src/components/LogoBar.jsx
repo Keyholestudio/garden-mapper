@@ -32,6 +32,7 @@ export default function LogoBar({
   user,
   onSignIn,
   onOpenSignIn,
+  onOpenSubscribe,
   onSignOut,
   onOpenAccount,
   onOpenMore,
@@ -150,11 +151,17 @@ export default function LogoBar({
                   </button>
                 </>
               ) : (
-                <button className="profile-menu-item profile-menu-item--signin" onClick={() => { onOpenSignIn?.(); closeMenu(); }}>
-                  <span className="profile-menu-icon">🔑</span>
-                  <span>Sign In</span>
-                  <span className="profile-menu-hint">Save to cloud</span>
-                </button>
+                <>
+                  <button className="profile-menu-item profile-menu-item--member" onClick={() => { onOpenSubscribe?.(); closeMenu(); }}>
+                    <span className="profile-menu-icon">🌟</span>
+                    <span>Become a Member</span>
+                  </button>
+                  <button className="profile-menu-item profile-menu-item--signin" onClick={() => { onOpenSignIn?.(); closeMenu(); }}>
+                    <span className="profile-menu-icon">🔑</span>
+                    <span>Sign In</span>
+                    <span className="profile-menu-hint">Pro Members</span>
+                  </button>
+                </>
               )}
               <div className="profile-menu-divider" />
 
@@ -308,11 +315,17 @@ export default function LogoBar({
                 </button>
               </>
             ) : (
-              <button className="profile-menu-item profile-menu-item--signin" onClick={() => { onOpenSignIn?.(); closeMenu(); }}>
-                <span className="profile-menu-icon">🔑</span>
-                <span>Sign In</span>
-                <span className="profile-menu-hint">Save to cloud</span>
-              </button>
+              <>
+                <button className="profile-menu-item profile-menu-item--member" onClick={() => { onOpenSubscribe?.(); closeMenu(); }}>
+                  <span className="profile-menu-icon">🌟</span>
+                  <span>Become a Member</span>
+                </button>
+                <button className="profile-menu-item profile-menu-item--signin" onClick={() => { onOpenSignIn?.(); closeMenu(); }}>
+                  <span className="profile-menu-icon">🔑</span>
+                  <span>Sign In</span>
+                  <span className="profile-menu-hint">Pro Members</span>
+                </button>
+              </>
             )}
 
             <div className="profile-menu-divider" />

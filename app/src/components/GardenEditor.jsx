@@ -20,7 +20,9 @@ import { useAuth } from '../hooks/useAuth'
 import { useSubscription } from '../hooks/useSubscription'
 import SubscribeModal from './SubscribeModal'
 import AccountModal   from './AccountModal'
-import SignInModal    from './SignInModal'
+import SignInModal         from './SignInModal'
+import NewUserSignInModal  from './NewUserSignInModal'
+import NewUserEmailModal   from './NewUserEmailModal'
 import MoreModal      from './MoreModal'
 import RestorePrompt from './RestorePrompt'
 import { seedDreamGarden, fetchDreamGardenUpdate } from '../hooks/useDreamGarden'
@@ -197,6 +199,8 @@ export default function GardenEditor() {
   const [subscribeModalOpen, setSubscribeModalOpen] = useState(false)
   const [accountModalOpen, setAccountModalOpen] = useState(false)
   const [signInModalOpen, setSignInModalOpen] = useState(false)
+  const [newUserSignInModalOpen, setNewUserSignInModalOpen] = useState(false)
+  const [newUserEmailModalOpen, setNewUserEmailModalOpen]   = useState(false)
   const [moreModalOpen, setMoreModalOpen] = useState(false)
 
   // ── Image loading helpers ──
@@ -2323,6 +2327,24 @@ export default function GardenEditor() {
         isOpen={subscribeModalOpen}
         onClose={() => setSubscribeModalOpen(false)}
         onSubscribe={(plan) => { setSubscribeModalOpen(false); purchase(plan) }}
+        onGetProAccess={() => { setSubscribeModalOpen(false); setNewUserSignInModalOpen(true); }}
+      />
+
+      {/* Modal 3 — New User Sign In */}
+      <NewUserSignInModal
+        isOpen={newUserSignInModalOpen}
+        onClose={() => setNewUserSignInModalOpen(false)}
+        onSignInGoogle={() => { signInWithGoogle(); setNewUserSignInModalOpen(false); }}
+        onOpenEmailModal={() => { setNewUserSignInModalOpen(false); setNewUserEmailModalOpen(true); }}
+      />
+
+      {/* Modal 5 — New User Email / Sign-In Link */}
+      <NewUserEmailModal
+        isOpen={newUserEmailModalOpen}
+        onClose={() => setNewUserEmailModalOpen(false)}
+        onBack={() => { setNewUserEmailModalOpen(false); setNewUserSignInModalOpen(true); }}
+        onSendMagicLink={sendMagicLink}
+        onVerifyOtp={verifyOtp}
       />
 
       {/* More modal */}
@@ -2468,6 +2490,7 @@ export default function GardenEditor() {
         user={user}
         onSignIn={signInWithGoogle}
         onOpenSignIn={() => setSignInModalOpen(true)}
+        onOpenSubscribe={() => setSubscribeModalOpen(true)}
         onSignOut={signOut}
         syncStatus={syncStatus}
         onOpenAccount={() => setAccountModalOpen(true)}

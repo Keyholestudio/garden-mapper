@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bee Path Demo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #2d5a1b; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: sans-serif; }
+
+  #controls { color: #fff; margin-bottom: 12px; display: flex; gap: 16px; align-items: center; font-size: 14px; flex-wrap: wrap; justify-content: center; }
+  #controls label { display: flex; align-items: center; gap: 6px; }
+  #controls input[type=range] { width: 120px; }
+
+  /* Modal mockup wrapper */
+  #modal-mock {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #modal-mock-label {
+    font-size: 11px;
+    color: #999;
+    text-align: center;
+    padding: 8px 0 6px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    width: 100%;
+  }
+  #stage-wrap { background: #f9f9f9; border-top: 1px solid #eee; overflow: hidden; position: relative; }
+
+  #info { color: #ccc; margin-top: 10px; font-size: 12px; text-align: center; }
+
+  /* Record mode UI */
+  #record-bar {
+    display: none;
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #record-bar.active { display: flex; }
+  #record-bar strong { color: #ffd54f; }
+  .rec-btn {
+    background: #ffd54f; color: #333; border: none; border-radius: 6px;
+    padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: bold;
+  }
+  .rec-btn:hover { background: #ffe082; }
+  .rec-btn.danger { background: #ef5350; color: #fff; }
+  .rec-btn.danger:hover { background: #e53935; }
+  #pt-count { font-size: 13px; color: #aed581; }
+  #close-hint { font-size: 12px; color: #aaa; }
+</style>
+</head>
+<body>
+
+<div id="record-bar">
+  <strong>RECORD MODE</strong>
+  <span id="pt-count">0 waypoints</span>
+  <span id="close-hint"></span>
+  <button class="rec-btn" id="undoBtn">Undo</button>
+  <button class="rec-btn" id="closeBtn" style="display:none">Close Loop ↩</button>
+  <button class="rec-btn" id="copyBtn" style="display:none">Copy Path JSON</button>
+  <button class="rec-btn danger" id="clearBtn">Clear</button>
+</div>
+
+<div id="controls">
+  <label>Speed: <input type="range" id="speedSlider" min="10" max="200" value="60"> <span id="speedVal">60</span>px/s</label>
+  <label>Wing rate: <input type="range" id="wingSlider" min="2" max="20" value="8"> <span id="wingVal">8</span>fps</label>
+  <label>Size: <input type="range" id="sizeSlider" min="12" max="60" value="30"> <span id="sizeVal">30</span>px</label>
+  <label><input type="checkbox" id="showPath" checked> Show path</label>
+</div>
+
+<div id="modal-mock">
+  <div id="modal-mock-label">🌸 Modal bee footer — 320 × 90 px</div>
+  <div id="stage-wrap">
+    <div id="container"></div>
+  </div>
+</div>
+<div id="info" id="info-text"></div>
+
+<script src="https://unpkg.com/konva@9/konva.min.js"></script>
+<script>
+// ─── Mode detection ────────────────────────────────────────────────────────
+const RECORD_MODE = true; // always record mode in modal bee designer
+
+// ─── Config ───────────────────────────────────────────────────────────────
+const W = 320, H = 90;  // modal footer dimensions
+let BEE_SIZE = 30;      // smaller bee for modal scale
+let speed = 60;
+let wingFps = 8;
+
+// Frame files
+const FRAMES = {
+  right_up:    'app/public/creatures/bee/Bee-Up-Right.png',
+  right_down:  'app/public/creatures/bee/Bee-Down-Right.png',
+  left_up:     'app/public/creatures/bee/Bee-Up-Left.png',
+  left_down:   'app/public/creatures/bee/Bee-Down-Left.png',
+  vert_up_r:   'app/public/creatures/bee/VertBee-Up-Right.png',
+  vert_down_r: 'app/public/creatures/bee/VertBee-Down-Right.png',
+  vert_up_l:   'app/public/creatures/bee/VertBee-Up-Left.png',
+  vert_down_l: 'app/public/creatures/bee/VertBee-Down-Left.png',
+};
+
+// ─── Default figure-8 path ────────────────────────────────────────────────
+function buildFigure8(cx, cy, rx, ry, steps) {
+  const pts = [];
+  const r1x = cx + rx * 0.5, r1y = cy;
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    pts.push({ x: r1x + Math.cos(a) * rx * 0.55, y: r1y + Math.sin(a) * ry * 0.9 });
+  }
+  const l1x = cx - rx * 0.5, l1y = cy;
+  for (let i = steps; i >= 0; i--) {
+    const a = (i / steps) * Math.PI * 2;
+    pts.push({ x: l1x + Math.cos(a) * rx * 0.55, y: l1y + Math.sin(a) * ry * 0.9 });
+  }
+  return pts;
+}
+
+// ─── Catmull-Rom spline smoothing ───────────────────────────────────────────
+// Takes raw waypoints and returns a dense smooth curve through all of them.
+// tension: 0 = tight, 0.5 = natural, 1 = loose
+function catmullRomSmooth(pts, tension = 0.25, subdivisions = 20) {
+  if (pts.length < 2) return pts;
+  const result = [];
+  // Pad the array: append first 2 points to end and prepend last 2 to start.
+  // This gives the spline a clean runway at both ends of the closed loop
+  // without curling back on itself at the seam.
+  const p = [
+    pts[pts.length - 2], pts[pts.length - 1],
+    ...pts,
+    pts[0], pts[1]
+  ];
+  // Only iterate over the original points (offset by 2 due to padding)
+  for (let i = 2; i < p.length - 2; i++) {
+    const p0 = p[i - 2], p1 = p[i - 1], p2 = p[i], p3 = p[i + 1];
+    for (let t = 0; t < subdivisions; t++) {
+      const t1 = t / subdivisions;
+      const t2 = t1 * t1;
+      const t3 = t2 * t1;
+      const x = 0.5 * (
+        (2 * p1.x) +
+        (-p0.x + p2.x) * t1 +
+        (2*p0.x - 5*p1.x + 4*p2.x - p3.x) * t2 +
+        (-p0.x + 3*p1.x - 3*p2.x + p3.x) * t3
+      );
+      const y = 0.5 * (
+        (2 * p1.y) +
+        (-p0.y + p2.y) * t1 +
+        (2*p0.y - 5*p1.y + 4*p2.y - p3.y) * t2 +
+        (-p0.y + 3*p1.y - 3*p2.y + p3.y) * t3
+      );
+      result.push({ x, y });
+    }
+  }
+  return result;
+}
+
+// ─── Path math ────────────────────────────────────────────────────────────
+function buildDistances(pts) {
+  const dists = [0];
+  for (let i = 1; i < pts.length; i++) {
+    const dx = pts[i].x - pts[i-1].x;
+    const dy = pts[i].y - pts[i-1].y;
+    dists.push(dists[i-1] + Math.sqrt(dx*dx + dy*dy));
+  }
+  return dists;
+}
+
+function posOnPath(pts, dists, totalLen, dist) {
+  dist = ((dist % totalLen) + totalLen) % totalLen;
+  let lo = 0, hi = dists.length - 1;
+  while (lo < hi - 1) {
+    const mid = (lo + hi) >> 1;
+    if (dists[mid] <= dist) lo = mid; else hi = mid;
+  }
+  const t = (dist - dists[lo]) / (dists[hi] - dists[lo] || 1);
+  const p0 = pts[lo], p1 = pts[hi] || pts[0];
+  return {
+    x: p0.x + (p1.x - p0.x) * t,
+    y: p0.y + (p1.y - p0.y) * t,
+    angle: Math.atan2(p1.y - p0.y, p1.x - p0.x),
+  };
+}
+
+function classifyDirection(angle) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const isVert = Math.abs(sin) > 0.5 && Math.abs(cos) < 0.5;
+  return { isVert, goingRight: cos >= 0, goingDown: sin >= 0 };
+}
+
+// ─── Konva setup ──────────────────────────────────────────────────────────
+const stage = new Konva.Stage({ container: 'container', width: W, height: H });
+const pathLayer  = new Konva.Layer();
+const beeLayer   = new Konva.Layer();
+stage.add(pathLayer);
+stage.add(beeLayer);
+
+// Path line (visible guide)
+const pathLine = new Konva.Line({
+  points: [],
+  stroke: 'rgba(255,255,255,0.35)',
+  strokeWidth: 3,
+  dash: [8, 6],
+  lineJoin: 'round',
+  lineCap: 'round',
+  closed: false,
+  listening: false,
+});
+pathLayer.add(pathLine);
+
+// Closing-loop preview line (record mode)
+const previewLine = new Konva.Line({
+  points: [],
+  stroke: 'rgba(255,220,80,0.5)',
+  strokeWidth: 2,
+  dash: [4, 4],
+  listening: false,
+  visible: false,
+});
+pathLayer.add(previewLine);
+
+// Bee node
+const beeNode = new Konva.Image({
+  x: 0, y: 0,
+  width: BEE_SIZE, height: BEE_SIZE,
+  offsetX: BEE_SIZE / 2,
+  offsetY: BEE_SIZE / 2,
+  visible: false,
+});
+beeLayer.add(beeNode);
+
+// ─── Load images ──────────────────────────────────────────────────────────
+const imgs = {};
+let loadedCount = 0;
+const totalImages = Object.keys(FRAMES).length;
+
+Object.entries(FRAMES).forEach(([key, src]) => {
+  const img = new Image();
+  img.onload = () => { imgs[key] = img; loadedCount++; if (loadedCount === totalImages) onReady(); };
+  img.onerror = () => { loadedCount++; if (loadedCount === totalImages) onReady(); };
+  img.src = src;
+});
+
+// ─── Animation ────────────────────────────────────────────────────────────
+let animInstance = null;
+let distTravelled = 0;
+let wingPhase = false;
+let lastWingFlip = 0;
+let currentPath = [];
+let currentDists = [];
+let currentTotalLen = 0;
+
+function getFrame(dir, wing) {
+  const w = wing ? 'down' : 'up';
+  if (dir.isVert) return dir.goingRight ? imgs[`vert_${w}_r`] : imgs[`vert_${w}_l`];
+  return dir.goingRight ? imgs[`right_${w}`] : imgs[`left_${w}`];
+}
+
+function startAnim(pts) {
+  if (animInstance) { animInstance.stop(); animInstance = null; }
+  if (pts.length < 2) return;
+
+  // Smooth the raw waypoints into a dense curve before animating
+  const smoothed = catmullRomSmooth(pts, 0.25, 20);
+  currentPath = smoothed;
+  currentDists = buildDistances(smoothed);  // must match currentPath
+  currentTotalLen = currentDists[currentDists.length - 1];
+  distTravelled = 0;
+  wingPhase = false;
+  lastWingFlip = 0;
+
+  beeNode.width(BEE_SIZE);
+  beeNode.height(BEE_SIZE);
+  beeNode.offsetX(BEE_SIZE / 2);
+  beeNode.offsetY(BEE_SIZE / 2);
+  beeNode.visible(true);
+
+  let lastTime = null;
+  animInstance = new Konva.Animation((frame) => {
+    if (!frame) return;
+    const now = frame.time;
+    const dt = lastTime === null ? 0 : Math.min((now - lastTime) / 1000, 0.05); // clamp to 50ms max
+    lastTime = now;
+    distTravelled += speed * dt;
+
+    const pos = posOnPath(currentPath, currentDists, currentTotalLen, distTravelled);
+    const dir = classifyDirection(pos.angle);
+
+    if (now - lastWingFlip > 1000 / wingFps) {
+      wingPhase = !wingPhase;
+      lastWingFlip = now;
+    }
+
+    const frameImg = getFrame(dir, wingPhase);
+    if (frameImg) beeNode.image(frameImg);
+    beeNode.x(pos.x);
+    beeNode.y(pos.y);
+  }, beeLayer);
+
+  animInstance.start();
+}
+
+function updatePathLine(pts, closed) {
+  // Show smoothed curve as the visible guide line
+  const display = pts.length >= 2 ? catmullRomSmooth(pts.length > 1 ? (closed ? [...pts, pts[0]] : pts) : pts, 0.25, 20) : pts;
+  const flat = display.flatMap(p => [p.x, p.y]);
+  pathLine.points(flat);
+  pathLine.closed(false); // smoothed pts already close the loop if needed
+  pathLayer.batchDraw();
+}
+
+// ─── Controls ─────────────────────────────────────────────────────────────
+document.getElementById('speedSlider').addEventListener('input', function() {
+  speed = +this.value;
+  document.getElementById('speedVal').textContent = speed;
+});
+document.getElementById('wingSlider').addEventListener('input', function() {
+  wingFps = +this.value;
+  document.getElementById('wingVal').textContent = wingFps;
+});
+document.getElementById('sizeSlider').addEventListener('input', function() {
+  BEE_SIZE = +this.value;
+  document.getElementById('sizeVal').textContent = BEE_SIZE;
+  beeNode.width(BEE_SIZE);
+  beeNode.height(BEE_SIZE);
+  beeNode.offsetX(BEE_SIZE / 2);
+  beeNode.offsetY(BEE_SIZE / 2);
+});
+document.getElementById('showPath').addEventListener('change', function() {
+  const show = this.checked;
+  pathLine.visible(show);
+  dotNodes.forEach(d => d.visible(show));
+  pathLayer.batchDraw();
+});
+
+// ─── Record mode ──────────────────────────────────────────────────────────
+let recordPts = [];
+let dotNodes  = [];
+let loopClosed = false;
+const CLOSE_RADIUS = 24;        // px — snap to close loop
+const MIN_PTS_BEFORE_CLOSE = 5; // minimum waypoints before closure is possible
+
+function updateRecordUI() {
+  document.getElementById('pt-count').textContent = recordPts.length + ' waypoints';
+  const hint = document.getElementById('close-hint');
+  const copyBtn = document.getElementById('copyBtn');
+  const closeBtn = document.getElementById('closeBtn');
+  if (loopClosed) {
+    hint.textContent = 'Loop closed! Adjust speed/size, then copy the path.';
+    copyBtn.style.display = 'inline-block';
+    closeBtn.style.display = 'none';
+  } else if (recordPts.length >= MIN_PTS_BEFORE_CLOSE) {
+    hint.textContent = 'Press Enter or click “Close Loop” when done';
+    closeBtn.style.display = 'inline-block';
+    copyBtn.style.display = 'none';
+  } else {
+    hint.textContent = 'Click the canvas to place waypoints (' + (MIN_PTS_BEFORE_CLOSE - recordPts.length) + ' more needed)';
+    closeBtn.style.display = 'none';
+    copyBtn.style.display = 'none';
+  }
+}
+
+function addDot(x, y, isFirst) {
+  const dot = new Konva.Circle({
+    x, y,
+    radius: isFirst ? 14 : 4,
+    fill: isFirst ? '#ffd54f' : '#fff',
+    stroke: isFirst ? '#f57f17' : '#aaa',
+    strokeWidth: isFirst ? 2.5 : 1.5,
+    listening: false,
+  });
+  pathLayer.add(dot);
+  pathLayer.batchDraw();
+  return dot;
+}
+
+function setupRecordMode() {
+  document.getElementById('record-bar').classList.add('active');
+  document.getElementById('info').textContent = 'RECORD MODE — click to place waypoints, close the loop to preview';
+  updateRecordUI();
+
+  // Use the actual Konva canvas element for accurate coordinate mapping
+  const stageEl = document.getElementById('container');
+  const canvasEl = stageEl.querySelector('canvas');
+
+  stageEl.addEventListener('click', (e) => {
+    if (loopClosed) return;
+    const rect = (canvasEl || stageEl).getBoundingClientRect();
+    const pos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
+    // Check if closing the loop
+    if (recordPts.length >= MIN_PTS_BEFORE_CLOSE) {
+      const first = recordPts[0];
+      const dx = pos.x - first.x, dy = pos.y - first.y;
+      if (Math.sqrt(dx*dx + dy*dy) < CLOSE_RADIUS) {
+        loopClosed = true;
+        updatePathLine(recordPts, true);
+        previewLine.visible(false);
+        pathLayer.batchDraw();
+        startAnim(recordPts);
+        updateRecordUI();
+        return;
+      }
+    }
+
+    recordPts.push({ x: pos.x, y: pos.y });
+    dotNodes.push(addDot(pos.x, pos.y, recordPts.length === 1));
+    updatePathLine(recordPts, false);
+    updateRecordUI();
+  });
+
+  // Preview line from last point to cursor
+  stageEl.addEventListener('mousemove', (e) => {
+    if (loopClosed || recordPts.length === 0) return;
+    const rect = (canvasEl || stageEl).getBoundingClientRect();
+    const pos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const last = recordPts[recordPts.length - 1];
+    previewLine.points([last.x, last.y, pos.x, pos.y]);
+    previewLine.visible(true);
+    pathLayer.batchDraw();
+  });
+
+  document.getElementById('undoBtn').addEventListener('click', () => {
+    if (loopClosed) {
+      // Reopen the loop
+      loopClosed = false;
+      if (animInstance) { animInstance.stop(); animInstance = null; }
+      beeNode.visible(false);
+      updatePathLine(recordPts, false);
+      updateRecordUI();
+      return;
+    }
+    if (recordPts.length === 0) return;
+    recordPts.pop();
+    const dot = dotNodes.pop();
+    if (dot) dot.destroy();
+    updatePathLine(recordPts, false);
+    pathLayer.batchDraw();
+    updateRecordUI();
+  });
+
+  // Close loop — shared function used by button, Enter key, and dot click
+  function closeLoop() {
+    if (loopClosed || recordPts.length < MIN_PTS_BEFORE_CLOSE) return;
+    loopClosed = true;
+    updatePathLine(recordPts, true);
+    previewLine.visible(false);
+    pathLayer.batchDraw();
+    startAnim(recordPts);
+    updateRecordUI();
+  }
+
+  // Enter key
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') closeLoop();
+  });
+
+  // Close Loop button
+  document.getElementById('closeBtn').addEventListener('click', closeLoop);
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    loopClosed = false;
+    recordPts = [];
+    dotNodes.forEach(d => d.destroy());
+    dotNodes = [];
+    if (animInstance) { animInstance.stop(); animInstance = null; }
+    beeNode.visible(false);
+    pathLine.points([]);
+    previewLine.visible(false);
+    pathLayer.batchDraw();
+    updateRecordUI();
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    // Output clean waypoints (not the closing duplicate)
+    const json = JSON.stringify(recordPts.map(p => ({ x: Math.round(p.x), y: Math.round(p.y) })), null, 2);
+    navigator.clipboard.writeText(json).then(() => {
+      document.getElementById('copyBtn').textContent = 'Copied!';
+      setTimeout(() => document.getElementById('copyBtn').textContent = 'Copy Path JSON', 1500);
+    });
+    console.log('Path JSON:\n', json);
+  });
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────
+function onReady() {
+  if (RECORD_MODE) {
+    setupRecordMode();
+    document.getElementById('info').textContent = 'Click to place waypoints in the modal footer — click near the yellow dot to close the loop';
+  } else {
+    // Default figure-8
+    // Figure-8 raw waypoints — spline closes the loop automatically
+    // Clean figure-8 waypoints — no duplicate points, spline closes the loop
+    const f8raw = [
+      {x:560,y:250},{x:580,y:160},{x:500,y:120},{x:430,y:170},{x:390,y:250},
+      {x:430,y:330},{x:500,y:380},{x:580,y:340},
+      {x:310,y:250},
+      {x:270,y:160},{x:190,y:120},{x:120,y:170},{x:100,y:250},
+      {x:120,y:330},{x:190,y:380},{x:270,y:340}
+    ];
+    updatePathLine(f8raw, true);
+    startAnim(f8raw);
+    document.getElementById('info').textContent =
+      'Bee follows a figure-8 loop — add ?record to the URL to draw your own path';
+  }
+}
+</script>
+</body>
+</html>

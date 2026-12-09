@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import './SignInModal.css';
+import ModalBee from './ModalBee';
 
 const isNative = Capacitor.isNativePlatform();
 
@@ -65,12 +66,19 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
   return (
     <div className="signin-modal-overlay" onClick={handleOverlayClick}>
       <div className="signin-modal">
+        {/* Shared branding header */}
+        <button className="signin-modal-close signin-modal-close--abs" onClick={handleClose} aria-label="Close">✕</button>
+        <div className="signin-brand-header">
+          <div className="signin-brand-icon">🌸</div>
+          <div className="signin-brand-name">Garden Mapper Pro</div>
+          <div className="signin-brand-tagline">Design without limits</div>
+        </div>
+
         <div className="signin-modal-header">
           <div className="signin-modal-titles">
             <h2 className="signin-modal-title">Welcome Back</h2>
             <p className="signin-modal-subtitle signin-modal-subtitle--dark">Sign in to access your gardens</p>
           </div>
-          <button className="signin-modal-close" onClick={handleClose} aria-label="Close">✕</button>
         </div>
 
         <div className="signin-modal-body">
@@ -154,7 +162,7 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
             <form className="signin-email-form" onSubmit={handleSendLink}>
               <p className="signin-email-form-label">
                 {isNative
-                  ? "Enter your email and we'll send you a 8-digit sign-in code."
+                  ? "Enter your email and we'll send you an 8-digit sign-in code."
                   : "Enter your email and we'll send you a sign-in link — no password needed."}
               </p>
               <input
@@ -184,6 +192,7 @@ export default function SignInModal({ isOpen, onClose, onSignInGoogle, onSendMag
             </form>
           )}
         </div>
+        <ModalBee />
       </div>
     </div>
   );

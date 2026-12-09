@@ -1,6 +1,14 @@
 # Garden Mapper - Project Status
 
-_Last updated: 2026-12-04 (PM — Landscape modal scrolling session)_
+_Last updated: 2026-12-05 (Landscape right panel fix)_
+
+### ✅ Landscape Right Panel Fix (2026-12-05 evening)
+- **Problem:** Right tool panel invisible in landscape on Android. Canvas too wide, pushing panel off-screen.
+- **Root cause 1:** `#app` and `.editor-layout` used `width: 100vw` — on Capacitor WebView `100vw` includes system chrome, making the layout wider than the visible area.
+- **Root cause 2:** `.canvas-wrap` had no `min-width: 0` — the Konva stage's intrinsic pixel size prevented flex shrinking, blocking the right panel.
+- **Fix:** `width: 100%` on `#app` + `.editor-layout`, plus `min-width: 0` on `.canvas-wrap`. Commits `3c6aadf`, `8ea63ea`, `560d09e`.
+- **Confirmed working** on Samsung S23 landscape ✅
+- **Lessons:** G-048 (never 100vw in Capacitor), G-049 (min-width:0 on flex canvas containers)
 
 ### ✅ Landscape Modal Scrolling (2026-12-04 evening)
 - **Problem:** Profile dropdown, MoreModal, ExportModal, GardenSwitcher all clipped below viewport in landscape mode
@@ -189,24 +197,11 @@ cd projects/garden-planner/app && npm run dev
 
 ### STAGE 1 — Sticker Catalog Cleanup (prerequisite for everything else)
 
-**1a. Resolve 39 missing PNG errors**
-- These are catalog entries (`usePlantCatalog.js` or pack files) with explicit `src:` fields pointing to files that don't exist in `app/public/stickers/`
-- Root cause: stickers were regenned with `--force` (deletes original) but replacements were never approved+committed
-- Fix: for each missing PNG, either (a) approve the pending regen in `stickers/generated/pending/` and commit, or (b) restore the original from git history if the regen was rejected
-- Run `pwsh tools/validate-tray.ps1` after → must show 0 MISSING PNG errors before proceeding
-
-**1b. Audit 250 orphan PNG warnings**
-- These are PNGs in `app/public/stickers/` that have no matching `src:` reference in any catalog or pack
-- Likely causes: old regen artifacts, variant PNGs that were removed from PLANT_VARIANTS, or PNGs from deleted catalog entries
-- Fix: run validator, review list, delete confirmed orphans from `app/public/stickers/` and `stickers/` mirror
-- This reduces Vercel deploy size and eliminates noise from future validator runs
-- Do NOT delete anything without confirming it's genuinely unreferenced
-
-**1c. Approve all pending sticker regens**
-- 62 regenerated WebPs sitting in `C:\Users\RG\webp-stickers\output\replacement\` — all have matching PNGs in `stickers/generated/pending/`
-- For each: visually approve the PNG preview → copy PNG to `app/public/stickers/` → WebP goes to replacement folder for deploy day
-- Commit all approved PNGs in one batch commit
-- After commit: re-run validator → 0 errors required
+**✅ STAGE 1 COMPLETE (2026-12-06)**
+- **1a.** 0 MISSING sticker errors confirmed by validator run.
+- **1b.** 55 "orphan" warnings are a validator blind spot — `useGardenState.js` PLANT_VARIANTS/DECOR_VARIANTS reference stickers via `src:` but validator doesn't scan that file. All flagged files are actively used as colour-picker variants. 3 genuinely inert files (`Logo.png`, old `hydrangea.png`, old `fountain.png`) — safe to delete, low priority.
+- **1c.** All sticker regens approved and committed (2026-11-19). 714 WebPs on disk.
+- **Validator gap (TODO low priority):** Update `validate-tray.ps1` to also scan `useGardenState.js` DECOR_VARIANTS and PLANT_VARIANTS `src:` fields to eliminate false orphan warnings.
 
 ---
 
@@ -255,7 +250,7 @@ cd projects/garden-planner/app && npm run dev
 - Music resumes from position on tab return — `43bdbdd`
 - Roof strip texture system — `626019b`
 - Building border removed, group merge overhaul
-- Rock border mobile drag (still jumpy — investigate before shipping)
+- ✅ Rock border mobile drag (fixed — confirmed by Rob 2026-12-06)
 - SFX clips (source from freesound.org/mixkit.co — pending)
 - Strip sound controls from MoreModal (now in profile dropdown — redundant section)
 - Garden rename (pencil icon in My Gardens)
@@ -284,7 +279,7 @@ cd projects/garden-planner/app && npm run dev
 - Typical review time: 7 days (can vary)
 
 **4b. During review**
-- Supabase: upgrade to Pro before launch (auto-pause risk on free tier)
+- Supabase: free tier is fine for launch (Pro NOT required — login appearance was a Google Play Branding issue, resolved 2026-12-02). Monitor for auto-pause if traffic spikes post-launch.
 - Privacy policy: confirm gardenmapper.ca/store-policy is live and current
 - If enabling Vercel Analytics: update store-policy to disclose it first
 
@@ -309,14 +304,14 @@ cd projects/garden-planner/app && npm run dev
 
 ### Current Blockers Summary
 
-| # | Blocker | Blocks |
-|---|---------|--------|
-| 1 | 39 missing PNGs (approve regens) | Stage 1, validator clean |
-| 2 | 250 orphan PNGs (audit + clean) | Validator clean, clean deploy |
-| 3 | WebP code changes (8 files) | Stage 2 deploy |
-| 4 | Rock border mobile drag (jumpy) | Stage 3 quality gate |
-| 5 | SFX clips not sourced | Stage 3 (optional for this build) |
-| 6 | Supabase Pro upgrade | Stage 4 (before launch) |
+| # | Blocker | Blocks | Status |
+|---|---------|--------|--------|
+| 1 | 39 missing PNGs (approve regens) | Stage 1, validator clean | ✅ DONE |
+| 2 | 250 orphan PNGs (audit + clean) | Validator clean, clean deploy | ✅ DONE (validator blind spot — not real orphans) |
+| 3 | WebP code changes (8 files) | Stage 2 deploy | ✅ DONE (2026-11-19) |
+| 4 | Rock border mobile drag (jumpy) | Stage 3 quality gate | ✅ DONE |
+| 5 | SFX clips not sourced | Stage 3 (optional for this build) | 🔴 Still pending |
+| 6 | Supabase Pro upgrade | Stage 4 (before launch) | ✅ N/A — Google Play Branding fixed the login appearance. Supabase free tier sufficient until launch. |
 
 ---
 
@@ -373,18 +368,17 @@ cd projects/garden-planner/app && npm run dev
 - **[✅ DONE - 2026-12-03] Buildings black fill on Android** — `addRectStruct` now uses neutral placeholder fill for `#TX:` tokens. `preloadAllTextures()` on mount puts all textures in RAM before first placement. Commits `1908496`, `6885d9f`.
 - **[✅ DONE - 2026-12-03] Paths: Disconnect showing / Edit Points missing / width slider stuck** — All 3 root-caused to `applyPathTexture` wrapping Line in `ptxg_` Group. MobileSheet disconnect guard `!isPath` added; Edit Points changed to `(isLine || isPath)`; `useDrawTools` re-selects with Group after placement. Commit `1908496`.
 
+- **[TODO - PRE-LAUNCH] Set up Resend as Supabase SMTP provider** — Fixes magic link / OTP emails not delivering (Supabase free tier cap is 2 emails/hour). Resend free tier: 3,000/month, 100/day — sufficient for launch volume. Steps: (1) Create free account at resend.com, (2) Verify gardenmapper.ca domain in Resend, (3) Generate API key, (4) Enter SMTP credentials in Supabase Dashboard → Authentication → SMTP Settings, (5) Disable open tracking for auth emails, (6) Add one line to privacy policy: "Authentication emails are delivered by Resend (Plus Five Five, Inc., USA)." (7) Test magic link end-to-end. No code changes required.
+
 - **[TODO - cleanup] Remove debug `console.warn` / `onerror` from `applyRoofStripTexture` in `drawUtils.js`** — added for diagnosis, not needed now that fix is confirmed.
 
 - **[TODO] PDF export quality note on Android** — Export modal on Android should show a small note: "For best quality, export from a desktop browser." Android export works but renders at 1x scale (memory constraint); web is 4x. Add a conditional line in `ExportModal.jsx` using `window.Capacitor?.isNativePlatform()`.
 
 - **[✅ DONE - QA M-01] Bed dimension validation** — Fixed 2026-12-01. Inline red error on all 5 dimension input locations (RightPanel, MobileSheet, SetupOverlay, GardenSwitcher). Commit `54304eb`.
 - **[✅ DONE - QA M-02] Google sign-in shows Supabase URL** — Fixed 2026-12-02. Root cause: Google branding not verified. Fix: verified gardenmapper.ca ownership via Google Search Console + GoDaddy DNS TXT record → submitted branding verification in Google Cloud Console. Logo + "Garden Mapper" now display correctly on sign-in screen. Supabase Pro / custom domain NOT required for this.
-- **[IN PROGRESS - QA M-04] Back button + Menu collapse from expanded plant tray** — Partial fix deployed.
-  - ✅ `← Back` button added to handle bar, appears when search field is tapped, collapses sheet and clears query correctly
-  - ❌ `↓ Menu` from expanded plant tray (search active) requires 2 taps to fully collapse — first tap clears query but doesn't visually collapse fully. Root cause: React re-render from `setQuery('')` runs before `setExpanded(false)` takes visual effect, causing a flash to the main menu state. `setTimeout` workaround deployed but behaviour unchanged on device.
-  - **Next session:** Investigate whether the sheet has a CSS `max-height` transition that's absorbing the collapse, or if `expanded` state is being reset by a parent component or effect. Try removing the CSS transition temporarily to isolate.
+- **[✅ DONE - QA M-04] Back button + Menu collapse from expanded plant tray** — Fixed and confirmed by Rob 2026-12-06.
 - **[✅ DONE - QA S-01] Mobile drawing hints** — `useDrawTools.js` now receives `isMobile`; gate hint suppressed; path/fence/border hints use double-tap language on mobile. MobileSheet insert text updated. Commit `9660b28`.
-- **[TODO - QA M-05] Privacy Policy renders raw Markdown** — WebView in MoreModal is rendering plain text. Convert to HTML or use a markdown renderer.
+- **[✅ DONE - QA M-05] Privacy Policy renders raw Markdown** — Fixed and confirmed by Rob 2026-12-06.
 - **[✅ DONE - QA M-06] Landscape overlap** — Fixed 2026-12-01. `isLandscapeMobile` detection in `useBreakpoint.js`. Season slider hidden, tappable season button shown top-left, promo banner hidden via CSS media query. Commit `aa64ac2`.
 - **[TODO - pre-launch] Transfer Google Cloud project ownership to `garden.mapper.app@gmail.com`** — This makes it available as the user support email in Google Auth Platform branding. Steps: IAM & Admin → IAM → change `garden.mapper.app@gmail.com` from Viewer to Owner → demote `k3yh0l35tud10@gmail.com` to Editor. Then update support email in Branding page. Users will see `garden.mapper.app@gmail.com` as the contact.
 - **[✅ DONE] Google Auth Platform branding verification** — Verified 2026-12-02 via Google Search Console + GoDaddy DNS TXT record. gardenmapper.ca confirmed as owned domain.
@@ -515,8 +509,15 @@ cd projects/garden-planner/app && npm run dev
 ### 🔲 Low Priority / Not Urgent
 - **[TODO] CIPO trademark registration** — Register "Garden Mapper" with the Canadian Intellectual Property Office. Not urgent but cheap insurance once launched. There is a UK indie developer using the same name for a related (but different) product — registration gives standing if a conflict ever arises. See ToS notes from 2026-12-03.
 
+### 🔲 Post-Launch TODOs
+- **[POST-LAUNCH] Free user cloud storage accumulation** — Non-Pro users who sign in get their gardens synced to Supabase but can't access them (gated behind Pro). Over time this wastes cloud storage. Options: (a) gate `syncToCloud` behind `isSubscribed` check so free users never push to cloud, or (b) add a cleanup job that purges cloud gardens for accounts that have never had an active subscription. Decide which approach before Supabase costs become a concern. (Flagged 2026-12-06)
+- **[POST-LAUNCH] Verify "Get Pro" button on Android opens Play Store subscription page** — Closes modal silently in closed testing (Play billing sandboxed). Confirm it works correctly once on Production track.
+- **[POST-LAUNCH] Supabase Pro upgrade** — Monitor free tier usage post-launch. Upgrade if traffic spikes cause auto-pause risk.
+- **[POST-LAUNCH] Enable Vercel Analytics** — One toggle in Vercel dashboard. Update privacy policy to disclose anonymous usage data before enabling.
+
 ### 🔲 Deferred
 - **Wire `isSubscribed` from RevenueCat (Android)** - web billing live via Stripe. Android: wire `useRevenueCat().isSubscribed` when Play Billing is set up (Session D).
+- **[TODO - verify on Production track] "Get Pro" button on Android closes modal without action** — Confirmed in closed testing (2026-12-06). Play Store billing is sandboxed in closed testing so purchase flows don't complete. Verify button correctly opens Play Store subscription page once app is on Production track.
 - **Google Sign-In** - Supabase `unexpected_failure`, needs device + USB to debug Auth logs.
 - **Google Play Developer account** - ✅ complete (2026-07-16, $25 paid)
 - **Capacitor.js Android/iOS** - deferred until catalog expansion stable.

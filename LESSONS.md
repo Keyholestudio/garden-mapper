@@ -1,6 +1,48 @@
 # Garden Planner — Project Lessons
 _L001–L009, L016–L019, L020, L026–L028, L030–L053 archived at: `memory/deep/garden-planner/lessons-archive.md`_
 
+## G-053 — Validator workflow: run before every deploy, treat warnings as cleanup tasks (2026-12-06)
+
+**Rule:** Run `pwsh tools/validate-tray.ps1` before every web deploy or AAB build.
+- **0 errors = safe to deploy.** Errors mean missing stickers that will show broken in the app.
+- **Warnings = orphan files** (stickers on disk with no catalog/pack/variant reference). These are wasted deploy bytes, not broken functionality. Clean them up opportunistically, not as a blocker.
+- **Validator now scans 3 sources:** `usePlantCatalog.js`, all `pack-*.js`, and `useGardenState.js` DECOR_VARIANTS/PLANT_VARIANTS. If a new sticker source is added (e.g. a new hook), update the validator to include it.
+
+**Common orphan causes:**
+1. Key-as-filename pack entry uses `bulb-spring_tulip_x` but file on disk is `bulb-spring_tulip_x_S_CA-US-FR-GB-AU.webp` — region-suffix mismatch.
+2. Pack `src:` points to `_M_` size but a `_L_` version also exists on disk from an earlier generation run.
+3. Old PNGs superseded by WebP equivalents (e.g. `Logo.png`, `fountain.png`).
+
+**Cleanup:** Safe to delete confirmed orphans. Grep for the filename across all JS before deleting — if zero hits, it's safe.
+
+---
+
+## G-051 — Never use `100vw` on `#app` or top-level containers in Capacitor (2026-12-05)
+
+**Problem:** Right panel invisible in landscape on Android — layout wider than screen.
+
+**Root cause:** `100vw` on Android Capacitor WebView includes system chrome (nav bar, status bar insets), making the container a few px wider than the actual visible viewport. All flex children overflow off the right edge.
+
+**Fix:** Use `width: 100%` on both `#app` (index.css) and `.editor-layout` (GardenEditor.css). `100%` fills the parent's available space — which is the actual WebView area, not the theoretical viewport.
+
+**Applies to:** All Android users universally. This is a Capacitor WebView behaviour, not device-specific.
+
+---
+
+## G-052 — Any `flex: 1` child containing a Konva canvas MUST have `min-width: 0` (2026-12-05)
+
+**Problem:** Right panel still off-screen even after fixing `100vw`. Canvas ends well before screen edge, but right panel nowhere to be seen.
+
+**Root cause:** Konva renders a `<canvas>` element with a fixed intrinsic pixel width. A `flex: 1` child will NOT shrink below its content's intrinsic size unless `min-width: 0` is set. Without it, `.canvas-wrap` holds at the canvas's natural pixel width, consuming all available space and pushing `.right-panel` off screen.
+
+**Fix:** Add `min-width: 0` to `.canvas-wrap` in GardenEditor.css.
+
+**General rule:** In any horizontal flex row, if one child is `flex: 1` and contains content with an intrinsic size (canvas, image, table), add `min-width: 0` to that child. Same applies vertically: use `min-height: 0`.
+
+**Diagnosis shortcut:** If a flex sibling is off-screen and the `flex: 1` child visually ends before the screen edge — `min-width: 0` is missing.
+
+---
+
 ## G-048 — Installing new npm packages requires .npmrc + verify Vercel before pushing (2026-12-04)
 
 **Problem:** Installing `@capacitor/share` with `--legacy-peer-deps` locally wrote a `package-lock.json` that Vercel couldn't resolve — `npm install` exited with 1, causing 3 consecutive Vercel production build failures.

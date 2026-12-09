@@ -24,13 +24,16 @@ const FEATURES = [
  *   loading       boolean — true while redirecting to Stripe
  *   error         string | null
  */
-export default function SubscribeModal({ isOpen, onClose, onSubscribe, loading, error }) {
+export default function SubscribeModal({ isOpen, onClose, onSubscribe, onGetProAccess, loading, error }) {
   const [selected, setSelected] = useState('lifetime');
 
   if (!isOpen) return null;
 
   const handleSubscribe = () => {
-    if (!loading) onSubscribe(selected);
+    // If onGetProAccess is provided (new user flow): open Modal 3 first
+    // Otherwise fall back to direct purchase (signed-in user upgrading)
+    if (onGetProAccess) { onGetProAccess(); }
+    else if (!loading) { onSubscribe(selected); }
   };
 
   return (
@@ -38,56 +41,63 @@ export default function SubscribeModal({ isOpen, onClose, onSubscribe, loading, 
       <div className="subscribe-modal" onClick={e => e.stopPropagation()}>
         <button className="subscribe-modal-close" onClick={onClose} aria-label="Close">✕</button>
 
-        <div className="subscribe-modal-header">
-          <span className="subscribe-modal-icon">🌸</span>
-          <h2>Garden Mapper Pro</h2>
-          <p className="subscribe-modal-tagline">Design without limits</p>
+        {/* Fixed top — branding */}
+        <div className="subscribe-modal-top">
+          <div className="subscribe-modal-header">
+            <span className="subscribe-modal-icon">🌸</span>
+            <h2>Garden Mapper Pro</h2>
+            <p className="subscribe-modal-tagline">Design without limits</p>
+          </div>
         </div>
 
-        <ul className="subscribe-modal-features">
-          {FEATURES.map(f => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
+        {/* Scrollable body */}
+        <div className="subscribe-modal-body">
+          <ul className="subscribe-modal-features">
+            {FEATURES.map(f => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
 
-        <div className="subscribe-modal-plans">
+          <div className="subscribe-modal-plans">
+            <button
+              className={`subscribe-plan-btn${selected === 'lifetime' ? ' selected' : ''}`}
+              onClick={() => setSelected('lifetime')}
+            >
+              <div className="plan-label">
+                <span className="plan-name">Lifetime</span>
+                <span className="plan-badge">Best value</span>
+              </div>
+              <span className="plan-price">$14.99 <span className="plan-once">one-time</span></span>
+            </button>
+
+            <button
+              className={`subscribe-plan-btn${selected === 'annual' ? ' selected' : ''}`}
+              onClick={() => setSelected('annual')}
+            >
+              <div className="plan-label">
+                <span className="plan-name">Annual</span>
+              </div>
+              <span className="plan-price">$9.99 <span className="plan-once">/ year</span></span>
+            </button>
+          </div>
+
+          {error && <p className="subscribe-modal-error">{error}</p>}
+
           <button
-            className={`subscribe-plan-btn${selected === 'lifetime' ? ' selected' : ''}`}
-            onClick={() => setSelected('lifetime')}
+            className="subscribe-modal-cta"
+            onClick={handleSubscribe}
+            disabled={loading}
           >
-            <div className="plan-label">
-              <span className="plan-name">Lifetime</span>
-              <span className="plan-badge">Best value</span>
-            </div>
-            <span className="plan-price">$14.99 <span className="plan-once">one-time</span></span>
+            {loading ? 'Redirecting…' : 'Get Pro Access'}
           </button>
 
-          <button
-            className={`subscribe-plan-btn${selected === 'annual' ? ' selected' : ''}`}
-            onClick={() => setSelected('annual')}
-          >
-            <div className="plan-label">
-              <span className="plan-name">Annual</span>
-            </div>
-            <span className="plan-price">$9.99 <span className="plan-once">/ year</span></span>
-          </button>
+          <p className="subscribe-modal-fine">
+            {isNative
+              ? 'Payment processed by Google Play. Cancel anytime (annual plan).'
+              : 'Secure payment via Stripe. Cancel anytime (annual plan).'}
+          </p>
         </div>
 
-        {error && <p className="subscribe-modal-error">{error}</p>}
-
-        <button
-          className="subscribe-modal-cta"
-          onClick={handleSubscribe}
-          disabled={loading}
-        >
-          {loading ? 'Redirecting…' : 'Get Pro Access'}
-        </button>
-
-        <p className="subscribe-modal-fine">
-          {isNative
-            ? 'Payment processed by Google Play. Cancel anytime (annual plan).'
-            : 'Secure payment via Stripe. Cancel anytime (annual plan).'}
-        </p>
       </div>
     </div>
   );

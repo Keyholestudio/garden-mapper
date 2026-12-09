@@ -1,0 +1,19 @@
+/* ModalBee.css */
+
+.modal-bee-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 4px 0 16px;
+}
+
+.modal-bee-canvas {
+  display: block;
+  /* Canvas renders at 3× (960×270) but displayed at 1× (320×90) for crisp quality */
+  width: 320px;
+  height: 90px;
+  max-width: 100%;
+  image-rendering: -webkit-optimize-contrast; /* Safari */
+  image-rendering: crisp-edges;
+}
