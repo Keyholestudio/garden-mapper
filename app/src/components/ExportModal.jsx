@@ -1,8 +1,11 @@
 // ExportModal.jsx - PDF export modal (7.7)
 // Two options: 1-page plan or 4-page tiled print
 import { useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { exportOnePage, exportFourPage } from '../utils/exportUtils'
 import './ExportModal.css'
+
+const isNative = Capacitor.isNativePlatform()
 
 export default function ExportModal({ open, onClose, stage, plantLayer, plantDataRef, propBoundsRef, gardenName }) {
   const [exporting, setExporting] = useState(null)  // null | '1page' | '4page'
@@ -78,6 +81,12 @@ export default function ExportModal({ open, onClose, stage, plantLayer, plantDat
           <div className="export-note">
             💡 Plant callouts use numbers - a legend maps each number to the plant name. Same plant type shares one number.
           </div>
+
+          {isNative && (
+            <div className="export-note export-note--quality">
+              🖥️ For best quality, export from a desktop browser.
+            </div>
+          )}
         </div>
 
       </div>

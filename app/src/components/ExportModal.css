@@ -129,3 +129,9 @@
   padding: 9px 12px;
   line-height: 1.5;
 }
+
+.export-note--quality {
+  background: #f0f0f0;
+  color: #666;
+  margin-top: 6px;
+}
