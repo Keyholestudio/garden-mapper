@@ -2510,6 +2510,7 @@ export default function GardenEditor() {
         isMobile={isMobile}
         isLandscapeMobile={isLandscapeMobile}
         user={user}
+        isSubscribed={isSubscribed}
         onSignIn={signInWithGoogle}
         onOpenSignIn={() => setSignInModalOpen(true)}
         onOpenSubscribe={() => setSubscribeModalOpen(true)}
