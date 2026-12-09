@@ -235,8 +235,8 @@ export const DECOR_VARIANTS = {
     { label: 'Bronzed Table',    subtitle: 'Bronzed Table',    size: 'XXL', colour: '#7B3F2E', src: '/stickers/decor_table-bronzed_XXL_CA-US-FR-GB-AU.webp' },
   ],
   wheelbarrows: [
-    { label: 'Wheelbarrow (Side)',  subtitle: 'Wheelbarrow (Side)',  size: 'L', colour: '#8B4040', src: '/stickers/decor_wheelbarrow-default_L_CA-US-FR-GB-AU.webp' },
-    { label: 'Wheelbarrow (Front)', subtitle: 'Wheelbarrow (Front)', size: 'L', colour: '#7A3A3A', src: '/stickers/decor_wheelbarrow-front_L_CA-US-FR-GB-AU.webp' },
+    { label: 'Wheelbarrow (Side)',  subtitle: 'Wheelbarrow (Side)',  size: 'M', colour: '#8B4040', src: '/stickers/decor_wheelbarrow-default_L_CA-US-FR-GB-AU.webp' },
+    { label: 'Wheelbarrow (Front)', subtitle: 'Wheelbarrow (Front)', size: 'M', colour: '#7A3A3A', src: '/stickers/decor_wheelbarrow-front_L_CA-US-FR-GB-AU.webp' },
     { label: 'Shovel',             subtitle: 'Garden Shovel',        size: 'M', colour: '#6A6A70', src: '/stickers/decor_tool-shovel_M_CA-US-FR-GB-AU.webp' },
     { label: 'Trowel',             subtitle: 'Garden Trowel',        size: 'M', colour: '#7A7A7A', src: '/stickers/decor_tool-trowel_M_CA-US-FR-GB-AU.webp' },
     { label: 'Watering Can',       subtitle: 'Watering Can',         size: 'M', colour: '#A0A0A8', src: '/stickers/decor_tool-watering-can_M_CA-US-FR-GB-AU.webp' },

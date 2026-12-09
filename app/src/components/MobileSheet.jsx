@@ -619,12 +619,15 @@ export default function MobileSheet({
     // Decor variant panel (Fountains, Rocks, etc.)
     const decorGroup = DECOR_VARIANTS[d.decorGroup]
     if (decorGroup) {
+      const isGardenFriend = d.family === 'Garden Friend'
+      const allSameSize = decorGroup.every(v => v.size === decorGroup[0].size)
+      const variantLabel = isGardenFriend ? 'ROUTE' : allSameSize ? 'STYLE' : 'SIZE'
       const activeVariant = decorGroup.find(v => v.src === (d.variantSrc || decorGroup[0].src)) || decorGroup[0]
       return (
         <>
           <div className="mobile-edit-title">{d.label || 'Decor'}</div>
           <div className="mobile-edit-subtitle">{activeVariant.subtitle}</div>
-          <div className="mobile-edit-label" style={{marginTop:8}}>SIZE</div>
+          <div className="mobile-edit-label" style={{marginTop:8}}>{variantLabel}</div>
           <div className="mobile-colour-swatch-row">
             {decorGroup.map(v => (
               <div

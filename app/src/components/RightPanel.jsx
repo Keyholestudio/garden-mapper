@@ -270,7 +270,7 @@ export default function RightPanel({
             </div>
             <div className="panel-h2">{d.label || 'Decor'}</div>
             <div className="panel-sub">{activeVariant.subtitle}</div>
-            <div className="panel-title" style={{marginTop:8}}>{isGardenFriend ? 'ROUTE' : 'SIZE'}</div>
+            <div className="panel-title" style={{marginTop:8}}>{isGardenFriend ? 'ROUTE' : decorGroup.every(v => v.size === decorGroup[0].size) ? 'STYLE' : 'SIZE'}</div>
             <div className="colour-swatch-row">
               {decorGroup.map(v => {
                 const isActive = isGardenFriend
