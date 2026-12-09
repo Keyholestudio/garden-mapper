@@ -30,6 +30,7 @@ export default function LogoBar({
   isLandscapeMobile,
   onOpenSwitcherMobile,
   user,
+  isSubscribed,
   onSignIn,
   onOpenSignIn,
   onOpenSubscribe,
@@ -141,6 +142,12 @@ export default function LogoBar({
                     <span className="profile-menu-icon">👤</span>
                     <span className="profile-menu-email">{user.email || 'Signed in'}</span>
                   </div>
+                  {!isSubscribed && (
+                    <button className="profile-menu-item profile-menu-item--member" onClick={() => { onOpenSubscribe?.(); closeMenu(); }}>
+                      <span className="profile-menu-icon">🌟</span>
+                      <span>Become a Member</span>
+                    </button>
+                  )}
                   <button className="profile-menu-item" onClick={() => { onOpenAccount?.(); closeMenu(); }}>
                     <span className="profile-menu-icon">⚙️</span>
                     <span>Account</span>
@@ -305,6 +312,12 @@ export default function LogoBar({
                   <span className="profile-menu-icon">👤</span>
                   <span className="profile-menu-email">{user.email || 'Signed in'}</span>
                 </div>
+                {!isSubscribed && (
+                  <button className="profile-menu-item profile-menu-item--member" onClick={() => { onOpenSubscribe?.(); closeMenu(); }}>
+                    <span className="profile-menu-icon">🌟</span>
+                    <span>Become a Member</span>
+                  </button>
+                )}
                 <button className="profile-menu-item" onClick={() => { onOpenAccount?.(); closeMenu(); }}>
                   <span className="profile-menu-icon">⚙️</span>
                   <span>Account</span>
