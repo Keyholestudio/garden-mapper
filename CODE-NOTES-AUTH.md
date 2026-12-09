@@ -172,3 +172,43 @@ Required disclosure for Resend:
 > "Authentication emails are delivered by Resend (Plus Five Five, Inc., USA). Your email address is transmitted to Resend solely for the purpose of delivering sign-in links and is not used for any other purpose."
 
 Add to gardenmapper.ca/store-policy before public launch.
+
+---
+
+## Modal System — 5 Modals, 6 Flows (2026-12-08)
+
+| Modal | File | Entry | Bee? |
+|-------|------|-------|------|
+| Modal 2 | `SubscribeModal.jsx` | Options Panel → Become a Member | ❌ |
+| Modal 3 | `NewUserSignInModal.jsx` | Modal 2 → Get Pro Access | ✅ |
+| Modal 5 | `NewUserEmailModal.jsx` | Modal 3 → Sign in with Email | ✅ |
+| Modal 8 | `SignInModal.jsx` | Options Panel → Sign In / Pro Members | ✅ |
+| Modal 10 | (state in SignInModal.jsx) | Modal 8 → Sign in with Email | ✅ |
+
+**6 flows:** new user via My Gardens / Options Panel / Google / Email; returning Pro via Options Panel / Google / Email. See Google Doc for full diagram.
+
+**Shared design:** 540×360px fixed size, flex-column, overlay scrollable (landscape-safe). Brand header + abs close button in all. `ModalBee` in Modals 3/5/8/10.
+
+**SubscribeModal routing:** `onGetProAccess` prop → opens Modal 3 (new user). No prop → direct Stripe (signed-in upgrade).
+
+**Options Panel signed-out:** "Become a Member" (→ Modal 2) + "Sign In / Pro Members" (→ Modal 8). Replaces old single "Sign In / Save to cloud" entry.
+
+### ModalBee
+- Files: `ModalBee.jsx` + `ModalBee.css`
+- Route: 7 waypoints recorded by Rob 2026-12-08, speed 27px/s, size 36px, wing 6fps
+- Canvas: 3× render (960×270) → CSS display 1× (320×90) for crispness
+- Route tool: `modal-bee-test.html` in project root (serve via port 5210)
+
+### Updated Code Locations
+
+| File | Purpose |
+|------|---------|
+| `app/src/hooks/useAuth.js` | `sendMagicLink(email)`, `verifyOtp(email, token)` |
+| `app/src/components/SignInModal.jsx` | Modal 8 + 10. Branding header + ModalBee. |
+| `app/src/components/NewUserSignInModal.jsx` | Modal 3 — new user Google/Email |
+| `app/src/components/NewUserEmailModal.jsx` | Modal 5 — new user email/OTP form |
+| `app/src/components/SubscribeModal.jsx` | Modal 2 — features, pricing, Get Pro Access |
+| `app/src/components/ModalBee.jsx` | Animated bee — canvas, Catmull-Rom, directional frames |
+| `app/src/components/SignInModal.css` | Shared styles for all sign-in modals + brand header |
+| `app/src/components/LogoBar.jsx` | Options Panel — Become a Member + Sign In / Pro Members |
+| `app/src/components/GardenEditor.jsx` | State + wiring for all 5 modals |

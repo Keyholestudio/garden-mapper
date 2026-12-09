@@ -45,19 +45,19 @@
 .subscribe-modal-body {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 28px 24px;
+  padding: 10px 28px 24px;
   display: flex;
   flex-direction: column;
 }
 
 /* Fixed top padding for brand header area */
 .subscribe-modal-top {
-  padding: 32px 28px 0;
+  padding: 20px 28px 0;
   flex-shrink: 0;
 }
 
 .subscribe-modal-header {
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 .subscribe-modal-icon {
   font-size: 36px;

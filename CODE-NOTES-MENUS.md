@@ -190,3 +190,70 @@ For **dropdowns** (not centred modals — anchored to a button):
 |--------|--------|
 | `db7e393` | Landscape scroll: `max-height` + `overflow-y` on all 4 menus |
 | `8b27705` | Profile dropdown: dynamic `top` via `logoBarRef.getBoundingClientRect().bottom` |
+
+---
+
+## 5. Auth Modals — Shared Design System (2026-12-08)
+
+All 5 auth modals (2, 3, 5, 8, 10) use a unified shell. See CODE-NOTES-AUTH.md for flow details.
+
+### Dimensions
+- Fixed size: `540px` height × `360px` max-width
+- `display: flex; flex-direction: column` — brand header pinned top, bee pinned bottom, body scrolls
+
+### Overlay pattern (landscape-safe)
+`css
+.signin-modal-overlay {
+  align-items: flex-start;  /* not center — allows scroll from top */
+  overflow-y: auto;         /* modal scrolls within viewport in landscape */
+}
+.signin-modal {
+  margin: auto;             /* centers when viewport is tall enough */
+}
+`
+
+### Brand header (shared across Modals 3, 5, 8, 10)
+`jsx
+<button className="signin-modal-close signin-modal-close--abs" onClick={onClose}>✕</button>
+<div className="signin-brand-header">
+  <div className="signin-brand-icon">🌸</div>
+  <div className="signin-brand-name">Garden Mapper Pro</div>
+  <div className="signin-brand-tagline">Design without limits</div>
+</div>
+`
+- `.signin-modal-close--abs` — position: absolute, top-right, doesn't displace brand header
+- `.signin-brand-header` — `flex-shrink: 0`, padding `32px 28px 0`
+
+### Bee footer
+`<ModalBee />` replaces the emoji `🐝`. Canvas animation, Rob's recorded route. Modals 3/5/8/10 only — NOT Modal 2.
+
+### Modal 2 (SubscribeModal) differences
+- Uses `.subscribe-modal-overlay` / `.subscribe-modal` (separate CSS file)
+- Same 540×360 dimensions, same flex-column structure
+- Has `.subscribe-modal-top` (brand) + `.subscribe-modal-body` (scrollable) instead of signin CSS classes
+- No bee
+
+### Options Panel — signed-out state (LogoBar.jsx, 2026-12-08)
+Replaced single "Sign In / Save to cloud" with two entries:
+`jsx
+// Become a Member → Modal 2
+<button className="profile-menu-item profile-menu-item--member"
+  onClick={() => { onOpenSubscribe?.(); closeMenu(); }}>
+  🌟 Become a Member
+</button>
+// Sign In → Modal 8
+<button className="profile-menu-item profile-menu-item--signin"
+  onClick={() => { onOpenSignIn?.(); closeMenu(); }}>
+  🔑 Sign In  <span className="profile-menu-hint">Pro Members</span>
+</button>
+`
+`onOpenSubscribe` prop added to LogoBar, wired to `setSubscribeModalOpen(true)` in GardenEditor.
+Applied in both mobile and desktop dropdown blocks.
+
+---
+
+## Commits (2026-12-08)
+
+| Commit | Change |
+|--------|--------|
+| `92ab521` | Full modal system: Modal 3, 5, Options Panel, ModalBee, unified sizing |
