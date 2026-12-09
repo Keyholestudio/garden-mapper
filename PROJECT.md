@@ -1,6 +1,17 @@
 # Garden Mapper - Project Status
 
-_Last updated: 2026-12-05 (Landscape right panel fix)_
+_Last updated: 2026-12-08 (Modal system + animated bee)_
+
+### ✅ Modal System + Animated Bee (2026-12-08)
+- **5-modal auth system** built and deployed: Modal 2 (Subscribe), Modal 3 (New User Sign In), Modal 5 (New User Email), Modal 8 (Returning Pro Sign In), Modal 10 (Returning Pro Email)
+- **Options Panel** updated: "Become a Member" (→ Modal 2) + "Sign In / Pro Members" (→ Modal 8) replace old single entry
+- **6 flows** fully wired end-to-end in GardenEditor. See `CODE-NOTES-AUTH.md` for full flow diagram.
+- **Unified modal shell:** 540×360px fixed, flex-column, overlay scrollable (landscape-safe). Brand header (🌸 / Garden Mapper Pro / Design without limits) + abs close button shared across all sign-in modals.
+- **ModalBee:** animated bee component (canvas, Catmull-Rom spline, directional frames). Rob recorded route 2026-12-08 via `modal-bee-test.html`. 3× render for crisp quality. Used on Modals 3, 5, 8, 10.
+- **Modal 2 fixes:** no bee, body scroll locked (`overflow-y: hidden`), "Best value" badge nowrap, spacing tightened to eliminate scrollbar
+- **Commits:** `92ab521`, `efa2beb`, `1d171be`, `f3eedb0`
+- **Files:** `NewUserSignInModal.jsx`, `NewUserEmailModal.jsx`, `ModalBee.jsx/css`, `modal-bee-test.html`
+- **Next:** Push to Google Play Production tomorrow
 
 ### ✅ Landscape Right Panel Fix (2026-12-05 evening)
 - **Problem:** Right tool panel invisible in landscape on Android. Canvas too wide, pushing panel off-screen.
@@ -368,11 +379,11 @@ cd projects/garden-planner/app && npm run dev
 - **[✅ DONE - 2026-12-03] Buildings black fill on Android** — `addRectStruct` now uses neutral placeholder fill for `#TX:` tokens. `preloadAllTextures()` on mount puts all textures in RAM before first placement. Commits `1908496`, `6885d9f`.
 - **[✅ DONE - 2026-12-03] Paths: Disconnect showing / Edit Points missing / width slider stuck** — All 3 root-caused to `applyPathTexture` wrapping Line in `ptxg_` Group. MobileSheet disconnect guard `!isPath` added; Edit Points changed to `(isLine || isPath)`; `useDrawTools` re-selects with Group after placement. Commit `1908496`.
 
-- **[TODO - PRE-LAUNCH] Set up Resend as Supabase SMTP provider** — Fixes magic link / OTP emails not delivering (Supabase free tier cap is 2 emails/hour). Resend free tier: 3,000/month, 100/day — sufficient for launch volume. Steps: (1) Create free account at resend.com, (2) Verify gardenmapper.ca domain in Resend, (3) Generate API key, (4) Enter SMTP credentials in Supabase Dashboard → Authentication → SMTP Settings, (5) Disable open tracking for auth emails, (6) Add one line to privacy policy: "Authentication emails are delivered by Resend (Plus Five Five, Inc., USA)." (7) Test magic link end-to-end. No code changes required.
+- **[✅ DONE - 2026-12-08] Set up Resend as Supabase SMTP provider** — Fixes magic link / OTP emails not delivering (Supabase free tier cap is 2 emails/hour). Resend free tier: 3,000/month, 100/day — sufficient for launch volume. Steps: (1) Create free account at resend.com, (2) Verify gardenmapper.ca domain in Resend, (3) Generate API key, (4) Enter SMTP credentials in Supabase Dashboard → Authentication → SMTP Settings, (5) Disable open tracking for auth emails, (6) Add one line to privacy policy: "Authentication emails are delivered by Resend (Plus Five Five, Inc., USA)." (7) Test magic link end-to-end. No code changes required.
 
 - **[TODO - cleanup] Remove debug `console.warn` / `onerror` from `applyRoofStripTexture` in `drawUtils.js`** — added for diagnosis, not needed now that fix is confirmed.
 
-- **[TODO] PDF export quality note on Android** — Export modal on Android should show a small note: "For best quality, export from a desktop browser." Android export works but renders at 1x scale (memory constraint); web is 4x. Add a conditional line in `ExportModal.jsx` using `window.Capacitor?.isNativePlatform()`.
+- **[✅ DONE - 2026-12-08] PDF export quality note on Android** — Note now shows in ExportModal on native only. Commit `1265b8a`.
 
 - **[✅ DONE - QA M-01] Bed dimension validation** — Fixed 2026-12-01. Inline red error on all 5 dimension input locations (RightPanel, MobileSheet, SetupOverlay, GardenSwitcher). Commit `54304eb`.
 - **[✅ DONE - QA M-02] Google sign-in shows Supabase URL** — Fixed 2026-12-02. Root cause: Google branding not verified. Fix: verified gardenmapper.ca ownership via Google Search Console + GoDaddy DNS TXT record → submitted branding verification in Google Cloud Console. Logo + "Garden Mapper" now display correctly on sign-in screen. Supabase Pro / custom domain NOT required for this.

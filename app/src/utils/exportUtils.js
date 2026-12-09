@@ -99,7 +99,16 @@ export async function renderExportCanvas(stage, plantLayer, plantDataRef, propBo
     // Hide plant layer temporarily so stage capture has no cross-origin images
     plantLayer.hide()
     stage.batchDraw()
-    const bgDataUrl = stage.toDataURL({ pixelRatio: 1, x: 0, y: 0, width: outW, height: outH })
+
+    // Change 1: wrap stage.toDataURL() — on strict WebViews (e.g. Sharp AQUOS)
+    // even background textures can taint the canvas and throw an Event (not Error).
+    // If capture fails, fall back to a blank white canvas so plants still render.
+    let bgDataUrl = null
+    try {
+      bgDataUrl = stage.toDataURL({ pixelRatio: 1, x: 0, y: 0, width: outW, height: outH })
+    } catch (e) {
+      console.warn('exportUtils: bg capture failed, using blank canvas fallback:', e)
+    }
     plantLayer.show()
     stage.batchDraw()
 
@@ -109,7 +118,22 @@ export async function renderExportCanvas(stage, plantLayer, plantDataRef, propBo
     stage.batchDraw()
 
     // Build offscreen canvas: bg layers + plants re-drawn with fresh CORS images
-    const bgImg = await loadImage(bgDataUrl)
+    const offscreenBg = document.createElement('canvas')
+    offscreenBg.width  = outW
+    offscreenBg.height = outH
+    const bgCtx = offscreenBg.getContext('2d')
+    bgCtx.fillStyle = '#ffffff'
+    bgCtx.fillRect(0, 0, outW, outH)  // white base always
+    if (bgDataUrl) {
+      try {
+        const bgImg = await loadImage(bgDataUrl)
+        bgCtx.drawImage(bgImg, 0, 0, outW, outH)
+      } catch (e) {
+        console.warn('exportUtils: bg image draw failed, keeping white base:', e)
+      }
+    }
+    // bgImg reference replaced by offscreenBg below — keeping variable name for clarity
+    const bgImg = offscreenBg
     const offscreen = document.createElement('canvas')
     offscreen.width  = outW
     offscreen.height = outH
@@ -191,7 +215,15 @@ export async function renderExportCanvas(stage, plantLayer, plantDataRef, propBo
     ctx.restore()
   })
 
-  return { dataUrl: offscreen.toDataURL('image/png'), legend, canvasW: outW, canvasH: outH }
+  // Change 3: wrap final toDataURL — if anything tainted the canvas despite our
+  // precautions, this throws an Event on strict WebViews. Catch and re-throw as Error.
+  let finalDataUrl
+  try {
+    finalDataUrl = offscreen.toDataURL('image/png')
+  } catch (e) {
+    throw new Error('Canvas export blocked by browser security (canvas taint). Try closing and reopening the app.')
+  }
+  return { dataUrl: finalDataUrl, legend, canvasW: outW, canvasH: outH }
 }
 
 // ── Fit image into available area preserving aspect ratio ────────────────────
@@ -360,7 +392,11 @@ export async function exportFourPage(stage, plantLayer, plantDataRef, propBounds
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image()
-    img.crossOrigin = 'anonymous'  // prevent canvas taint on Android WebView
+    // Change 2: data URIs have no origin — crossOrigin='anonymous' causes strict
+    // WebViews (e.g. Sharp AQUOS) to reject them. Only set for real URLs.
+    if (src && !src.startsWith('data:')) {
+      img.crossOrigin = 'anonymous'
+    }
     img.onload  = () => resolve(img)
     img.onerror = (e) => reject(new Error(`Image load failed: ${src?.slice(0, 80)} (${e?.type || 'error'})`))
     img.src     = src

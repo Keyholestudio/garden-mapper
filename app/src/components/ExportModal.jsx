@@ -25,7 +25,10 @@ export default function ExportModal({ open, onClose, stage, plantLayer, plantDat
       setDone(type)
     } catch (e) {
       console.error('Export failed:', e)
-      alert('Export failed: ' + (e?.message || String(e)))
+      // Change 4: e may be a DOM Event (not Error) on strict Android WebViews —
+      // e?.message handles real Errors; fallback avoids '[object Event]' reaching the user
+      const msg = e?.message || (typeof e === 'string' ? e : 'Unknown error. Please try again.')
+      alert('Export failed: ' + msg)
     }
     setExporting(null)
   }
