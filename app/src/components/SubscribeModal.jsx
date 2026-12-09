@@ -30,9 +30,9 @@ export default function SubscribeModal({ isOpen, onClose, onSubscribe, onGetProA
   if (!isOpen) return null;
 
   const handleSubscribe = () => {
-    // If onGetProAccess is provided (new user flow): open Modal 3 first
-    // Otherwise fall back to direct purchase (signed-in user upgrading)
-    if (onGetProAccess) { onGetProAccess(); }
+    // Pass selected plan to onGetProAccess so GardenEditor can decide:
+    // signed-in user → purchase directly; signed-out user → open Modal 3
+    if (onGetProAccess) { onGetProAccess(selected); }
     else if (!loading) { onSubscribe(selected); }
   };
 

@@ -2327,7 +2327,16 @@ export default function GardenEditor() {
         isOpen={subscribeModalOpen}
         onClose={() => setSubscribeModalOpen(false)}
         onSubscribe={(plan) => { setSubscribeModalOpen(false); purchase(plan) }}
-        onGetProAccess={() => { setSubscribeModalOpen(false); setNewUserSignInModalOpen(true); }}
+        onGetProAccess={(plan) => {
+          setSubscribeModalOpen(false);
+          if (user) {
+            // Already signed in — skip Modal 3, go straight to payment
+            purchase(plan);
+          } else {
+            // Not signed in — open Modal 3 to create account first
+            setNewUserSignInModalOpen(true);
+          }
+        }}
       />
 
       {/* Modal 3 — New User Sign In */}
