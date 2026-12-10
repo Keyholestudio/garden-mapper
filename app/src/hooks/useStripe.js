@@ -109,6 +109,14 @@ export function useStripe(userId) {
     return () => clearInterval(pollInterval);
   }, [userId]);
 
+  // ── Manually refresh subscription status ─────────────────────────────
+  const refreshStatus = useCallback(async () => {
+    if (!userId) return;
+    const flag = await fetchSubscriptionStatus(userId);
+    setIsSubscribed(flag);
+    return flag;
+  }, [userId]);
+
   // ── Open Stripe Checkout ──────────────────────────────────────────────
   // plan: 'lifetime' | 'annual'
   // Web:    redirects via window.location.href
@@ -144,12 +152,20 @@ export function useStripe(userId) {
       if (isNative) {
         // Native: open Stripe in Capacitor in-app browser
         // When browser closes (paid, cancelled, or back), poll Supabase for subscription_flag
+        // Capture userId in closure to avoid stale ref issues
+        const uid = userId;
         const listener = await Browser.addListener('browserFinished', async () => {
           await listener.remove();
           // 2s poll — catches fast webhooks
-          setTimeout(async () => { await refreshStatus(); }, 2000);
+          setTimeout(async () => {
+            const flag = await fetchSubscriptionStatus(uid);
+            if (flag) setIsSubscribed(true);
+          }, 2000);
           // 5s poll — catches slow webhooks
-          setTimeout(async () => { await refreshStatus(); }, 5000);
+          setTimeout(async () => {
+            const flag = await fetchSubscriptionStatus(uid);
+            if (flag) setIsSubscribed(true);
+          }, 5000);
         });
         await Browser.open({ url: data.url });
       } else {
@@ -163,14 +179,6 @@ export function useStripe(userId) {
     } finally {
       setCheckoutLoading(false);
     }
-  }, [userId, refreshStatus]);
-
-  // ── Manually refresh subscription status ─────────────────────────────
-  const refreshStatus = useCallback(async () => {
-    if (!userId) return;
-    const flag = await fetchSubscriptionStatus(userId);
-    setIsSubscribed(flag);
-    return flag;
   }, [userId]);
 
   return {
