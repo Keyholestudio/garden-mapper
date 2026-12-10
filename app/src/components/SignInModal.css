@@ -244,6 +244,8 @@
   letter-spacing: 0.25em;
   text-align: center;
   color: #11502A;
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 /* Hide number input spinners */
