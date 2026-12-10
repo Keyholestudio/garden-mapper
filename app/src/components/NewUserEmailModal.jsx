@@ -92,7 +92,6 @@ export default function NewUserEmailModal({ isOpen, onClose, onBack, onSendMagic
           {emailSent ? (
             /* OTP code entry — web + native */
             <form className="signin-email-form" onSubmit={handleVerifyOtp}>
-              <div className="signin-email-sent-icon">📬</div>
               <p className="signin-email-form-label">
                 Enter the 8-digit code sent to <strong>{email}</strong>.
               </p>
