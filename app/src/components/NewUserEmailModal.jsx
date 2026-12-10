@@ -1,6 +1,6 @@
-// NewUserEmailModal.jsx — Modal 5: New User Email / Sign-In Link
+// NewUserEmailModal.jsx — Modal 5: New User Email / OTP
 // Entry point: Modal 3 "Sign in with Email" button
-// Sends magic link (web) or OTP code (native) for new user account creation
+// Sends 8-digit OTP code on all platforms (web + native)
 // Back button returns to Modal 3
 
 import { useState } from 'react';
@@ -89,8 +89,8 @@ export default function NewUserEmailModal({ isOpen, onClose, onBack, onSendMagic
         </div>
 
         <div className="signin-modal-body">
-          {emailSent && isNative ? (
-            /* Native: OTP code entry */
+          {emailSent ? (
+            /* OTP code entry — web + native */
             <form className="signin-email-form" onSubmit={handleVerifyOtp}>
               <div className="signin-email-sent-icon">📬</div>
               <p className="signin-email-form-label">
@@ -123,26 +123,11 @@ export default function NewUserEmailModal({ isOpen, onClose, onBack, onSendMagic
                 Resend Code
               </button>
             </form>
-          ) : emailSent && !isNative ? (
-            /* Web: magic link sent confirmation */
-            <div className="signin-email-sent">
-              <div className="signin-email-sent-icon">✉️</div>
-              <div className="signin-email-sent-title">Check your inbox</div>
-              <div className="signin-email-sent-text">
-                We sent a sign-in link to <strong>{email}</strong>.<br />
-                Click the link to sign in — no password needed.
-              </div>
-              <button className="signin-btn signin-btn--secondary" onClick={handleClose}>
-                Done
-              </button>
-            </div>
           ) : (
             /* Email input form */
             <form className="signin-email-form" onSubmit={handleSendLink}>
               <p className="signin-email-form-label">
-                {isNative
-                  ? "Enter your email and we'll send you an 8-digit sign-in code."
-                  : "Enter your email and we'll send you a sign-in link — no password needed."}
+                Enter your email and we'll send you an 8-digit sign-in code.
               </p>
               <input
                 type="email"
@@ -159,7 +144,7 @@ export default function NewUserEmailModal({ isOpen, onClose, onBack, onSendMagic
                 className="signin-btn signin-btn--primary"
                 disabled={loading || !email.trim()}
               >
-                {loading ? 'Sending…' : isNative ? 'Send Code' : 'Send Sign-In Link'}
+                {loading ? 'Sending…' : 'Send Code'}
               </button>
               <button
                 type="button"
