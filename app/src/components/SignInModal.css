@@ -253,6 +253,11 @@
 .signin-otp-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .signin-otp-input[type=number] { -moz-appearance: textfield; }
 
+/* OTP form has more items — tighten gap slightly */
+.signin-email-form:has(.signin-otp-input) {
+  gap: 7px;
+}
+
 .signin-email-error {
   font-size: 12px;
   color: #c0392b;
