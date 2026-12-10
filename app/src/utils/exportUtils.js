@@ -79,7 +79,13 @@ export async function renderExportCanvas(stage, plantLayer, plantDataRef, propBo
   const isNative = window.Capacitor?.isNativePlatform()
 
   // Render at a fixed pixel density — use 1x on Android to stay within WebView memory limits, 4x on web
-  const EXPORT_SCALE = isNative ? 1 : 4
+  // Cap the output canvas to MAX_CANVAS_PX on the longest side to avoid OOM crash on Android WebView
+  // (Android WebView hard limit is ~100MB canvas RAM; a 3840×2560 canvas at 4 bytes/px = ~40MB per canvas,
+  //  and we create 2-3 offscreen canvases simultaneously — easy to blow past 100MB on large gardens)
+  const MAX_CANVAS_PX = isNative ? 2048 : 3000
+  const rawScale = isNative ? 1 : 4
+  const scaleFit = Math.min(1, MAX_CANVAS_PX / Math.max(worldW * rawScale, worldH * rawScale))
+  const EXPORT_SCALE = rawScale * scaleFit
   const outW = Math.round(worldW * EXPORT_SCALE)
   const outH = Math.round(worldH * EXPORT_SCALE)
 
