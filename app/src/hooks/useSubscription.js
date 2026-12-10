@@ -50,19 +50,21 @@ export function useSubscription(userId) {
 
   // ── Unified purchase function ───────────────────────────────────────────
   // Web:    opens Stripe Checkout
-  // Native: triggers Google Play purchase via RevenueCat
+  // Native: tries RevenueCat (Play billing) first; falls back to Stripe via Capacitor Browser
+  //         until Play billing is wired in Session D
   const purchase = async (plan = 'lifetime') => {
     if (isNative) {
-      // Find the matching RC package from current offering
-      if (!offerings?.availablePackages) {
-        console.warn('[useSubscription] No RC offerings available');
-        return { success: false, reason: 'no_offerings' };
+      // Try RevenueCat (Google Play) first
+      if (offerings?.availablePackages) {
+        const targetId = plan === 'annual' ? PACKAGE_YEARLY : PACKAGE_LIFETIME;
+        const pkg = offerings.availablePackages.find(p => p.identifier === targetId)
+                  ?? offerings.availablePackages[0];
+        if (pkg) return purchasePackage(pkg);
       }
-      const targetId = plan === 'annual' ? PACKAGE_YEARLY : PACKAGE_LIFETIME;
-      const pkg = offerings.availablePackages.find(p => p.identifier === targetId)
-                ?? offerings.availablePackages[0]; // fallback to first available
-      if (!pkg) return { success: false, reason: 'package_not_found' };
-      return purchasePackage(pkg);
+      // RC not available yet (Session D) — fall back to Stripe via Capacitor Browser
+      console.warn('[useSubscription] No RC offerings — falling back to Stripe checkout');
+      await openCheckout(plan);
+      return { success: true };
     } else {
       // Web: open Stripe Checkout
       await openCheckout(plan);

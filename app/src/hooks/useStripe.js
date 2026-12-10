@@ -1,16 +1,23 @@
-// useStripe.js — Stripe web billing integration
+// useStripe.js — Stripe billing integration (web + native)
 // Handles: Checkout redirect, subscription status from Supabase, success callback
 //
-// Web-only: this hook is a no-op on native (Capacitor). Native billing = RevenueCat.
-// Flow:
-//   1. User clicks "Go Pro" → openCheckout(plan) → Stripe Checkout page
-//   2. Stripe redirects to /subscribe/success?session_id=xxx
-//   3. Stripe webhook (Supabase Edge Function) receives payment → sets subscription_flag in DB
-//   4. App reads flag on next sign-in via fetchSubscriptionStatus()
+// Web flow:
+//   1. User clicks "Go Pro" → openCheckout(plan) → Stripe Checkout page (window.location.href)
+//   2. Stripe redirects to /?stripe=success
+//   3. Stripe webhook sets subscription_flag in Supabase
+//   4. App polls fetchSubscriptionStatus() until flag = true
+//
+// Native flow:
+//   1. User clicks "Get Pro Access" → purchase() → no RC offerings → openCheckout(plan)
+//   2. openCheckout calls edge function → gets Stripe URL
+//   3. Browser.open(url) — Capacitor in-app browser shows Stripe checkout
+//   4. Stripe redirects to https://app.gardenmapper.ca/?stripe=success (HTTPS required)
+//   5. browserFinished event fires → polls refreshStatus() at 2s + 5s
 
 import { useState, useEffect, useCallback } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import { supabase, fetchSubscriptionStatus } from '../supabase';
 
 const isNative = Capacitor.isNativePlatform();
@@ -104,8 +111,9 @@ export function useStripe(userId) {
 
   // ── Open Stripe Checkout ──────────────────────────────────────────────
   // plan: 'lifetime' | 'annual'
+  // Web:    redirects via window.location.href
+  // Native: opens Stripe in Capacitor Browser; polls refreshStatus on browserFinished
   const openCheckout = useCallback(async (plan = 'lifetime') => {
-    if (isNative) return; // Native uses RevenueCat
     if (!userId) {
       setError('Sign in to subscribe');
       return;
@@ -116,6 +124,7 @@ export function useStripe(userId) {
 
     try {
       const priceId = plan === 'annual' ? STRIPE_PRICE_ANNUAL : STRIPE_PRICE_LIFETIME;
+      // On native, window.location.origin = 'https://app.gardenmapper.ca' — valid HTTPS for Stripe
       const successUrl = `${window.location.origin}/?stripe=success`;
       const cancelUrl  = `${window.location.origin}/?stripe=cancel`;
 
@@ -128,15 +137,24 @@ export function useStripe(userId) {
         throw new Error(fnError?.message || 'Failed to create checkout session');
       }
 
-      // Use the checkout URL returned by Stripe directly
-      if (data.url) {
-        window.location.href = data.url;
+      if (!data.url) {
+        throw new Error('No checkout URL returned from edge function');
+      }
+
+      if (isNative) {
+        // Native: open Stripe in Capacitor in-app browser
+        // When browser closes (paid, cancelled, or back), poll Supabase for subscription_flag
+        const listener = await Browser.addListener('browserFinished', async () => {
+          await listener.remove();
+          // 2s poll — catches fast webhooks
+          setTimeout(async () => { await refreshStatus(); }, 2000);
+          // 5s poll — catches slow webhooks
+          setTimeout(async () => { await refreshStatus(); }, 5000);
+        });
+        await Browser.open({ url: data.url });
       } else {
-        // Fallback: use stripe.js redirectToCheckout
-        const stripe = await getStripe();
-        if (!stripe) throw new Error('Stripe failed to load');
-        const { error: redirectError } = await stripe.redirectToCheckout({ sessionId: data.sessionId });
-        if (redirectError) throw redirectError;
+        // Web: standard redirect
+        window.location.href = data.url;
       }
 
     } catch (e) {
@@ -145,7 +163,7 @@ export function useStripe(userId) {
     } finally {
       setCheckoutLoading(false);
     }
-  }, [userId]);
+  }, [userId, refreshStatus]);
 
   // ── Manually refresh subscription status ─────────────────────────────
   const refreshStatus = useCallback(async () => {
