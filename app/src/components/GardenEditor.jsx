@@ -166,6 +166,20 @@ export default function GardenEditor() {
   const { isSubscribed, loading: subscriptionLoading, openCheckout, purchase, restorePurchases, checkoutLoading, error: stripeError } = useSubscription(user?.id)
   // Keep ref in sync so useAuth's restoreFromCloud always reads current subscription state
   useEffect(() => { isSubscribedRef.current = isSubscribed }, [isSubscribed])
+
+  // After Google OAuth redirect: the page fully reloads, so in-memory state is gone.
+  // We persist the pending plan in sessionStorage before navigating away,
+  // then consume it here once the user lands back signed-in.
+  useEffect(() => {
+    if (!user || subscriptionLoading) return;
+    const plan = sessionStorage.getItem('pendingPurchasePlan');
+    if (plan) {
+      sessionStorage.removeItem('pendingPurchasePlan');
+      // Small delay to let useSubscription initialise with the fresh userId
+      setTimeout(() => purchase(plan), 500);
+    }
+  }, [user, subscriptionLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Show upsell when: signed out, OR signed in + not subscribed (loading finished).
   // Prevents false positive during async fetch by waiting for subscriptionLoading to settle.
   const showSubscribeUpsell = !user || (!subscriptionLoading && !isSubscribed)
@@ -2346,7 +2360,8 @@ export default function GardenEditor() {
             // Already signed in — skip Modal 3, go straight to payment
             purchase(plan);
           } else {
-            // Not signed in — open Modal 3 to create account first
+            // Not signed in — persist plan across OAuth page reload, then open Modal 3
+            sessionStorage.setItem('pendingPurchasePlan', plan || 'lifetime');
             setNewUserSignInModalOpen(true);
           }
         }}
