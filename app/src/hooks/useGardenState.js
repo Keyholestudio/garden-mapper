@@ -9,7 +9,7 @@ export const SEASON_NAMES = ['🌸 Spring', '☀️ Summer', '🍂 Fall', '❄�
 export const UNIT_PX = 32
 export const CELL_IN = 3
 export const CELL_PX = 8
-export const SIZE_MAP = { XS: 24, S: 40, M: 64, L: 96, XL: 128, XXL: 160, BEE: 15 } // BEE: Garden Friends fixed display size
+export const SIZE_MAP = { XS: 24, S: 40, M: 64, L: 96, XL: 128, XXL: 160, BEE: 15, SQUIRREL: 45 } // BEE/SQUIRREL: Garden Friends fixed display sizes
 
 export const BED_COLOURS     = ['#8B6340','#6D4C1F','#C8A96A','#9E9E9E','#BDBDBD','#78909C',
   '#TX:soil-brown']
@@ -317,10 +317,16 @@ export const DECOR_VARIANTS = {
   // src points to the creature PNG (static frame used as tray icon + sticker node).
   // The animation engine (useCreatures) detects family==='Garden Friend' and animates it.
   bumbler: [
-    // All variants: same display size (BEE=32px). routeSize drives the flight path in useCreatures.
+    // All variants: same display size (BEE=15px). routeSize drives the flight path in useCreatures.
     { label: 'S', subtitle: 'Bumblebee', size: 'BEE', routeSize: 'S', colour: '#e8f5e9', src: '/creatures/bee/Bee-Up-Right.png' },
     { label: 'M', subtitle: 'Bumblebee', size: 'BEE', routeSize: 'M', colour: '#c8e6c9', src: '/creatures/bee/Bee-Up-Right.png' },
     { label: 'L', subtitle: 'Bumblebee', size: 'BEE', routeSize: 'L', colour: '#a5d6a7', src: '/creatures/bee/Bee-Up-Right.png' },
+  ],
+  squirrel: [
+    // All variants: same display size (SQUIRREL=45px). routeSize drives dash distance in useCreatures.
+    { label: 'S', subtitle: 'Red Squirrel', size: 'SQUIRREL', routeSize: 'S', colour: '#fff8e1', src: '/creatures/squirrel/squirrel_1.png' },
+    { label: 'M', subtitle: 'Red Squirrel', size: 'SQUIRREL', routeSize: 'M', colour: '#ffe082', src: '/creatures/squirrel/squirrel_1.png' },
+    { label: 'L', subtitle: 'Red Squirrel', size: 'SQUIRREL', routeSize: 'L', colour: '#ffb300', src: '/creatures/squirrel/squirrel_1.png' },
   ],
 }
 

@@ -17,8 +17,10 @@ This document is the single internal reference for everything related to Garden 
 
 | What | Where |
 |------|-------|
-| **Live privacy policy (Wix)** | gardenmapper.ca/privacy-policy _(deploy from draft below)_ |
-| **Privacy policy draft** | `tmp/privacy_policy_draft.md` _(canonical source — copy to Wix)_ |
+| **Terms of Service HTML** | `C:\Users\RG\.openclaw\workspace\projects\garden-planner\tmp\terms_of_service.html` — updated 2026-12-18: PO box + Rob's Lab in Section 17 |
+| **Privacy Policy HTML (Wix-ready)** | `C:\Users\RG\.openclaw\workspace\tools\privacy_policy_wix.html` — updated 2026-12-18: Resend added, Supabase/Stripe data access clarified, PO box contact block, "Data We Can Access" column |
+| **Privacy Policy draft (markdown)** | `C:\Users\RG\.openclaw\workspace\tmp\privacy_policy_draft.md` — canonical markdown source, updated 2026-12-18 |
+| **Live privacy policy (Wix)** | gardenmapper.ca/privacypolicy — paste from `tools/privacy_policy_wix.html` to update |
 | **Website & Marketing Copy doc** | [Google Doc](https://docs.google.com/document/d/1EzufYIC1cRrNuxcQLSS9jS0-5j0Lc3LNNn8wcwmyX2Q/edit) — Page 9 has policy text (keep in sync with draft) |
 | **Garden Organizer doc** | [Google Doc](https://docs.google.com/document/d/1F3mA5UZw1qo2wxd3pqMuSvyph3L4biChiJ18kbhRf5Q/edit) — security checklist + status page subscriptions appended |
 | **Quarterly calendar event** | Google Calendar — "Garden Mapper — Quarterly Privacy & Security Review" every 3 months from Sep 9, 2026 |

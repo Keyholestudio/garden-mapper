@@ -5,16 +5,23 @@ _History for v1–v7 and Phases 1–6 archived at: `memory/deep/garden-planner/r
 
 ---
 
-## v1.3 — Pending (next AAB build)
+## v1.3 — Submitted to Google Play Dec 10, 2026 (versionCode 4)
 
 | Change | Commit | Status |
 |--------|--------|--------|
-| feat(auth): OTP code sign-in for native, magic link for web | `b0ad1a3` | ⏳ next AAB |
-| fix(auth): OTP is 8 digits not 6 | `8a26ea1` | ⏳ next AAB |
-| fix(export): crossOrigin=anonymous on all texture loads — fixes PDF export | `9f40df1` | ⏳ next AAB |
-| fix(copy): SignInModal — Welcome Back, sign in to access your gardens, Upgrade to Pro link | `45f8c97` | ⏳ next AAB |
-| fix(copy): SubscribeModal feature list — Garden Friends + backed up | `ad4b020` | ⏳ next AAB |
-| docs: CODE-NOTES-AUTH.md added | `11c1069` | ⏳ next AAB |
+| feat(auth): OTP code sign-in for native, magic link for web | `b0ad1a3` | ✅ in AAB |
+| fix(auth): OTP is 8 digits not 6 | `8a26ea1` | ✅ in AAB |
+| fix(export): crossOrigin=anonymous on all texture loads — fixes PDF export | `9f40df1` | ✅ in AAB |
+| fix(copy): SignInModal — Welcome Back, sign in to access your gardens, Upgrade to Pro link | `45f8c97` | ✅ in AAB |
+| fix(copy): SubscribeModal feature list — Garden Friends + backed up | `ad4b020` | ✅ in AAB |
+| docs: CODE-NOTES-AUTH.md added | `11c1069` | ✅ in AAB |
+| fix: native Stripe checkout via Capacitor Browser + RC fallback | `6478c83` | ✅ in AAB |
+| fix: refreshStatus moved above openCheckout — resolves init crash on Android | `600f788` | ✅ in AAB |
+| fix: OTP-only flow on web — removed magic link branch from both sign-in modals | `5b31296` | ✅ in AAB |
+| fix: OTP screen layout — remove mailbox icon, tighten bee padding | `cbd3e29` | ✅ in AAB |
+| fix: reduce OTP input vertical padding to 6px | `0759316` | ✅ in AAB |
+| fix: tighten OTP form gap to 7px via :has() selector | `3f10a7b` | ✅ in AAB |
+| fix(export): cap canvas to 3000px web / 2048px Android — prevents OOM + string length crash | `aca1073` | ✅ in AAB |
 
 ---
 

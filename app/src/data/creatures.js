@@ -64,6 +64,147 @@ const PATH_L = normalizePath([
   {"x":405,"y":202},{"x":635,"y":80},{"x":330,"y":59},
 ], 20)
 
+// ─── Squirrel frames ────────────────────────────────────────────────────────
+// Idle frames 1–11 (including half-frames) + run frames 10/10.1/10.2/11/11.1/11.2
+// All PNGs are 128×128, transparent background.
+const SQUIRREL_FRAMES = {
+  // Idle sequence (stationary)
+  idle_1:    '/creatures/squirrel/squirrel_1.png',
+  idle_2:    '/creatures/squirrel/squirrel_2.png',
+  idle_3:    '/creatures/squirrel/squirrel_3.png',
+  idle_3_5:  '/creatures/squirrel/squirrel_3.5.png',
+  idle_4:    '/creatures/squirrel/squirrel_4.png',
+  idle_5:    '/creatures/squirrel/squirrel_5.png',
+  idle_5_5:  '/creatures/squirrel/squirrel_5.5.png',
+  idle_6:    '/creatures/squirrel/squirrel_6.png',
+  idle_6_5:  '/creatures/squirrel/squirrel_6.5.png',
+  idle_7:    '/creatures/squirrel/squirrel_7.png',
+  // Dash LEFT: frames 10/10.1/10.2 — squirrel faces right, body moves LEFT (neg offsetX)
+  dash_l0:   '/creatures/squirrel/squirrel_10.png',
+  dash_l1:   '/creatures/squirrel/squirrel_10.1.png',
+  dash_l2:   '/creatures/squirrel/squirrel_10.2.png',
+  // Dash RIGHT: frames 11/11.1/11.2 — squirrel faces left, body moves RIGHT (pos offsetX)
+  dash_r0:   '/creatures/squirrel/squirrel_11.png',
+  dash_r1:   '/creatures/squirrel/squirrel_11.1.png',
+  dash_r2:   '/creatures/squirrel/squirrel_11.2.png',
+}
+
+// Full animation sequence.
+// The 3/3.5 nibble phase is the true "idle" — duration is random 1–2 minutes.
+// A special { nibble: true } sentinel tells useCreatures to inject a random hold
+// for the entire nibble block rather than a fixed durationMs.
+// All other frames have fixed durations.
+const SQUIRREL_IDLE_SEQUENCE = [
+  { key: 'idle_1',   durationMs: 1000 },
+  { key: 'idle_2',   durationMs: 1000 },
+  // 3/3.5 nibble — random 60–120s total, alternating at 250ms each.
+  // useCreatures detects nibbleStart:true to roll the total duration,
+  // and nibble:true on each step to consume time from that budget.
+  { key: 'idle_3',   durationMs: 250, nibbleStart: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },
+  { key: 'idle_3',   durationMs: 250, nibble: true },
+  { key: 'idle_3_5', durationMs: 250, nibble: true },  // ← loop back to idle_3 until budget exhausted
+  { key: 'idle_4',   durationMs: 1000 },
+  // 5/5.5 loop — 8 alternations × 500ms = 4s
+  { key: 'idle_5',   durationMs: 500 },
+  { key: 'idle_5_5', durationMs: 500 },
+  { key: 'idle_5',   durationMs: 500 },
+  { key: 'idle_5_5', durationMs: 500 },
+  { key: 'idle_5',   durationMs: 500 },
+  { key: 'idle_5_5', durationMs: 500 },
+  { key: 'idle_5',   durationMs: 500 },
+  { key: 'idle_5_5', durationMs: 500 },
+  // 6/6.5 loop — 6 alternations × 500ms = 3s
+  { key: 'idle_6',   durationMs: 500 },
+  { key: 'idle_6_5', durationMs: 500 },
+  { key: 'idle_6',   durationMs: 500 },
+  { key: 'idle_6_5', durationMs: 500 },
+  { key: 'idle_6',   durationMs: 500 },
+  { key: 'idle_6_5', durationMs: 500 },
+  { key: 'idle_7',   durationMs: 1000 },
+]
+
+// RUN SEQUENCE — one continuous left-then-right arc, then back to center.
+//
+// offsetX is in squirrel-widths (multiplied by def.size=45px in useCreatures).
+// Negative = left of anchor, positive = right of anchor.
+//
+// Frame naming reminder:
+//   dash_l0/l1/l2 = squirrel_10/10.1/10.2  (faces right, used when moving LEFT or returning from right)
+//   dash_r0/r1/r2 = squirrel_11/11.1/11.2  (faces left, used when moving RIGHT or returning from left)
+//
+// Full arc:
+//   START center(10, 1s)
+//   → dash LEFT:  10.1@-1, 10.2@-2, 10.1@-3, 10.2@-4  (each 200ms)
+//   → pause far left: 10@-4 (500ms)
+//   → pivot: 11@-4 (500ms)  ← facing direction change
+//   → cross back through left, through center, out to right:
+//     11.1@-4→-3→-2→-1→0→+1→+2→+3, 11.2@+4 each 200ms
+//   → pause far right: 11@+4 (500ms)
+//   → pivot: 10@+4 (500ms)
+//   → return right→center: 10.1@+3, 10.2@+2, 10.1@+1, 10.2@0  each 200ms
+//   → idle resumes
+
+// SQUIRREL_RUN_RIGHT is the trigger name but it IS the full left+right arc.
+// SQUIRREL_RUN_LEFT is unused (run always goes full arc from one trigger).
+const SQUIRREL_RUN_RIGHT = [
+  // — Pause at center before leaving —
+  { key: 'dash_l0', offsetX:  0.0, durationMs: 1000 }, // frame 10, center, 1s
+
+  // — Dash LEFT (10-series, negative offsetX) —
+  { key: 'dash_l1', offsetX: -1.0, durationMs: 200 },  // 10.1, -1 width
+  { key: 'dash_l2', offsetX: -2.0, durationMs: 200 },  // 10.2, -2 widths
+  { key: 'dash_l1', offsetX: -3.0, durationMs: 200 },  // 10.1, -3 widths
+  { key: 'dash_l2', offsetX: -4.0, durationMs: 200 },  // 10.2, -4 widths
+
+  // — Pause at far left —
+  { key: 'dash_l0', offsetX: -4.0, durationMs: 500 },  // frame 10, -4 widths, 0.5s
+
+  // — Pivot / direction change —
+  { key: 'dash_r0', offsetX: -4.0, durationMs: 500 },  // frame 11, -4 widths, 0.5s
+
+  // — Run RIGHT through left, through center, out to right (11-series) —
+  { key: 'dash_r1', offsetX: -3.0, durationMs: 200 },  // 11.1, -3 widths
+  { key: 'dash_r2', offsetX: -2.0, durationMs: 200 },  // 11.2, -2 widths
+  { key: 'dash_r1', offsetX: -1.0, durationMs: 200 },  // 11.1, -1 width
+  { key: 'dash_r2', offsetX:  0.0, durationMs: 200 },  // 11.2, center
+  { key: 'dash_r1', offsetX: +1.0, durationMs: 200 },  // 11.1, +1 width
+  { key: 'dash_r2', offsetX: +2.0, durationMs: 200 },  // 11.2, +2 widths
+  { key: 'dash_r1', offsetX: +3.0, durationMs: 200 },  // 11.1, +3 widths
+  { key: 'dash_r2', offsetX: +4.0, durationMs: 200 },  // 11.2, +4 widths  (removed — see below)
+
+  // — Pause at far right —
+  { key: 'dash_r0', offsetX: +4.0, durationMs: 500 },  // frame 11, +4 widths, 0.5s
+
+  // — Pivot / direction change —
+  { key: 'dash_l0', offsetX: +4.0, durationMs: 500 },  // frame 10, +4 widths, 0.5s
+
+  // — Return LEFT toward center (10-series) —
+  { key: 'dash_l1', offsetX: +3.0, durationMs: 200 },  // 10.1, +3 widths
+  { key: 'dash_l2', offsetX: +2.0, durationMs: 200 },  // 10.2, +2 widths
+  { key: 'dash_l1', offsetX: +1.0, durationMs: 200 },  // 10.1, +1 width
+  { key: 'dash_l2', offsetX:  0.0, durationMs: 200 },  // 10.2, center → idle resumes
+]
+
+// Not used — full arc is always triggered as SQUIRREL_RUN_RIGHT regardless of direction.
+const SQUIRREL_RUN_LEFT = SQUIRREL_RUN_RIGHT
+
 export const CREATURE_REGISTRY = {
   bumbler: {
     id: 'bumbler',
@@ -80,6 +221,24 @@ export const CREATURE_REGISTRY = {
     paths: { S: PATH_S, M: PATH_M, L: PATH_L },
     defaultPath: PATH_M,
   },
+
+  squirrel: {
+    id: 'squirrel',
+    name: 'Squirrel',
+    subtitle: 'Red Squirrel',
+    description: "Your garden's curious visitor",
+    size: 45,                     // display px
+    animType: 'idle-dash',        // signals useCreatures to use the idle+dash engine
+    idleSequence: SQUIRREL_IDLE_SEQUENCE,
+    runRight: SQUIRREL_RUN_RIGHT,
+    runLeft:  SQUIRREL_RUN_LEFT,
+    idleCyclesBeforeDash: [1, 2], // dash after 1 or 2 full idle cycles (random)
+    frames: SQUIRREL_FRAMES,
+    // S/M/L = how far the squirrel dashes (multiples of display size)
+    // dashReach is in squirrel-widths (multiplied by size in useCreatures)
+    paths: { S: { dashReach: 1.5 }, M: { dashReach: 3 }, L: { dashReach: 5 } },
+    defaultPath: { dashReach: 3 },
+  },
 }
 
-export const CREATURE_ORDER = ['bumbler']
+export const CREATURE_ORDER = ['bumbler', 'squirrel']

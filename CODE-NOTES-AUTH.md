@@ -1,6 +1,6 @@
 # CODE-NOTES-AUTH.md — Auth & Email Sign-In Reference
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-10_
 
 ---
 
@@ -8,8 +8,11 @@ _Last updated: 2026-12-08_
 
 Garden Mapper uses Supabase Auth for all authentication.
 - **Google Sign-In** — via Supabase OAuth (Google provider)
-- **Email Sign-In (Web)** — Magic link (clickable link in email, opens browser session)
-- **Email Sign-In (Native/Android)** — OTP code (8-digit code typed into app, no app switching)
+- **Email Sign-In (Web + Native)** — OTP code only (8-digit code typed into app/browser)
+
+> ⚠️ **2026-12-10:** Magic link removed from all flows. OTP is now universal (web + native).
+> The Supabase email template no longer contains a `{{ .ConfirmationURL }}` button.
+> Both `SignInModal.jsx` and `NewUserEmailModal.jsx` show OTP entry after sending, regardless of platform.
 
 ---
 
@@ -44,29 +47,19 @@ Authentication → Emails → SMTP Settings (search "SMTP" in dashboard)
 
 ---
 
-## OTP vs Magic Link — How It Works
+## OTP Flow — How It Works (web + native, 2026-12-10)
 
-Both use the same Supabase call: `supabase.auth.signInWithOtp({ email, options: {...} })`
-
-**The key difference is `emailRedirectTo`:**
-- **With `emailRedirectTo`** → Supabase sends a magic link (clickable URL)
-- **Without `emailRedirectTo`** → Supabase sends an OTP code (8-digit number)
+All platforms use OTP. Magic link is gone.
 
 ```js
-// Web: magic link
-supabase.auth.signInWithOtp({
-  email,
-  options: { emailRedirectTo: 'https://app.gardenmapper.ca/auth/callback' }
-})
-
-// Native (Android): OTP code — no emailRedirectTo
+// All platforms: OTP code (no emailRedirectTo = no magic link)
 supabase.auth.signInWithOtp({
   email,
   options: { shouldCreateUser: true }
 })
 ```
 
-**Verifying OTP code (native only):**
+**Verifying OTP code:**
 ```js
 supabase.auth.verifyOtp({
   email,
@@ -74,6 +67,8 @@ supabase.auth.verifyOtp({
   type: 'email'
 })
 ```
+
+**Why OTP-only:** Magic link and OTP share the same token. If a mobile user opened the email in their phone browser and tapped the link, the token was consumed — the OTP then failed with "invalid token". Removing the link eliminates the conflict entirely.
 
 ---
 
@@ -90,15 +85,25 @@ supabase.auth.verifyOtp({
 
 Path: Supabase Dashboard → Authentication → Email Templates → Magic Link
 
-Current template (2026-12-08):
+Current template (updated 2026-12-10 — OTP only, no magic link button):
 ```html
-<h2>Your Garden Mapper sign-in code</h2>
-<p>Enter this code in the app to sign in:</p>
-<h1 style="font-size:48px;letter-spacing:8px;color:#11502A;">{{ .Token }}</h1>
-<p>This code expires in 1 hour. If you didn't request this, ignore this email.</p>
+<h2 style="font-family:sans-serif;color:#1a1a1a;">Your Garden Mapper sign-in</h2>
+
+<p style="font-family:sans-serif;color:#444;font-size:15px;">
+  Enter this code in the app to sign in — no password needed.
+</p>
+
+<p style="font-family:monospace;font-size:40px;font-weight:bold;color:#11502A;
+  letter-spacing:6px;margin:8px 0;">
+  {{ .Token }}
+</p>
+
+<p style="font-family:sans-serif;color:#aaa;font-size:11px;margin-top:16px;">
+  This code expires in 1 hour. If you didn't request this, ignore this email.
+</p>
 ```
 
-`{{ .Token }}` = the OTP code on native, or a link on web (same template, Supabase decides which based on whether emailRedirectTo was set in the API call).
+`{{ .Token }}` = the 8-digit OTP code. No `{{ .ConfirmationURL }}` button — intentionally removed to prevent token conflicts on mobile.
 
 ---
 
@@ -113,16 +118,19 @@ Current template (2026-12-08):
 
 ---
 
-## SignInModal States
+## SignInModal States (updated 2026-12-10 — OTP universal)
 
 ```
-State 1: Google / Email buttons  (isNative or web)
-State 2: Email input form         → "Send Code" (native) / "Send Sign-In Link" (web)
-State 3a: OTP input               → isNative && emailSent
-State 3b: Check inbox             → !isNative && emailSent
+State 1: Google / Email buttons   (web + native)
+State 2: Email input form          → "Send Code" (all platforms)
+State 3: OTP input                 → emailSent (all platforms, no isNative gate)
 ```
+
+The old `State 3b: Check inbox (web)` branch is gone. Both `SignInModal.jsx` and
+`NewUserEmailModal.jsx` now show OTP entry unconditionally when `emailSent === true`.
 
 **Platform detection:** `Capacitor.isNativePlatform()` from `@capacitor/core`
+(still used for the Stripe/native billing flow, not for auth UI)
 
 ---
 
@@ -140,9 +148,8 @@ State 3b: Check inbox             → !isNative && emailSent
 3. Email mismatch — `verifyOtp` email must exactly match the email used in `signInWithOtp`
 4. Wrong type — must be `type: 'email'` not `type: 'magiclink'`
 
-**Magic link opens browser instead of app (web):**
-- Expected behaviour on web — session created in browser, not app
-- If happening on Android: check that `isNative` detection is correct (`window.Capacitor?.isNative`)
+**Magic link / redirect issues:**
+- Magic link has been removed. If a user complains about a link in email, they have an old cached email. The current template sends OTP only.
 
 **User signed in on browser but not in app:**
 - Expected — web and native are separate sessions
@@ -163,6 +170,45 @@ const isNative = Capacitor.isNativePlatform();
 
 Both work. `Capacitor.isNativePlatform()` is more reliable — use it in components.
 `window.Capacitor?.isNative` works fine in hooks where Capacitor import isn't set up.
+
+---
+
+## Native Stripe Checkout via Capacitor Browser (added 2026-12-10)
+
+**Problem solved:** Non-Pro users on Android tapping "Get Pro Access" got nothing — modal closed silently. Root cause: `purchase()` in `useSubscription.js` tried RevenueCat → no offerings → silent `{ success: false, reason: 'no_offerings' }`. `openCheckout()` in `useStripe.js` had `if (isNative) return;` early exit.
+
+**Fix:** Two files changed:
+
+### useStripe.js
+- Removed `if (isNative) return;` from `openCheckout()`
+- On native: calls edge function to get Stripe URL, then `Browser.open({ url })` from `@capacitor/browser`
+- Registers `browserFinished` listener → polls `fetchSubscriptionStatus()` at 2s + 5s after browser closes
+- On web: unchanged (`window.location.href = data.url`)
+- `refreshStatus` moved **above** `openCheckout` in file — was below, caused `Cannot access 'f' before initialization` crash on Android
+
+```js
+// Native Stripe flow
+const uid = userId; // capture in closure
+const listener = await Browser.addListener('browserFinished', async () => {
+  await listener.remove();
+  setTimeout(async () => { const flag = await fetchSubscriptionStatus(uid); if (flag) setIsSubscribed(true); }, 2000);
+  setTimeout(async () => { const flag = await fetchSubscriptionStatus(uid); if (flag) setIsSubscribed(true); }, 5000);
+});
+await Browser.open({ url: data.url });
+```
+
+### useSubscription.js
+- `purchase()` on native: tries RC first (future Session D). If no RC offerings → falls back to `openCheckout(plan)`
+- Previously returned silent failure when RC unavailable
+
+**successUrl / cancelUrl on native:**
+`window.location.origin` on Capacitor WebView = `https://app.gardenmapper.ca` (HTTPS). Stripe accepts it. Same URL works web + native.
+
+**Session D (future):** When RevenueCat Play billing is wired, `purchase()` will use RC first. The Stripe fallback will only trigger if RC has no offerings — which won't happen once Play billing is set up. No changes needed to the fallback path.
+
+**Package installed:** `@capacitor/browser` v8.0.3 — already in package.json, no install needed.
+
+**Key lesson:** `useCallback` deps must be defined before the callback that references them. If `refreshStatus` is below `openCheckout` in the file and `openCheckout` lists it as a dep, Vite's minifier renames both to single letters — causing `Cannot access 'f' before initialization` at runtime on Android (not caught by build).
 
 ---
 

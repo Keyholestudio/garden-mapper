@@ -530,12 +530,6 @@ Settings: `sharp(inp).webp({ quality: 85 })` → 81–86% size reduction, visual
 
 ---
 
-## L103 — Blob grab for icon remixes: always grab the LARGEST blob, verify BG colour before keying (2026-10-20)
-**What happened:** Batch icon generator grabbed the small Gemini preview thumbnail (rendered on dark UI card = black BG) instead of the full 1024x1024 image (magenta BG). Black-keying then destroyed art outlines.
-**Rule:** Always use grab-gemini-image.py logic (largest blob by naturalWidth). Before ANY pipeline run, sample corner pixel [5,5] and measure distance to magenta vs black. If closer to black, re-grab. Never key black — it destroys outlines. Watermark erase for icon remixes: 30px corners only, no bottom strip.
-
----
-
 ## L102 — Gemini account for sticker/decor/icon work = contactsunsetpoetvintage@gmail.com (2026-10-19)
 **Rule:** Always open Gemini at `https://gemini.google.com/u/1/app` (authuser=1). This is Rob's R G Plus account where all sticker history lives. `authuser=0` is the OpenClaw k3yhole account — wrong account for any image generation. Verify bottom-left shows "R G" before uploading or prompting. The `u/1/` URL segment is the reliable way to force the correct account in Brave.
 
@@ -643,16 +637,8 @@ Settings: `sharp(inp).webp({ quality: 85 })` → 81–86% size reduction, visual
 **Fix:** (1) Add `family: 'Decor'` or `family: 'Water Feature'` to every entry in non-plant packs. (2) Apply `DECOR_FAMILIES` filter to lazy pack entries in PlantTray `allEntries` useMemo.
 **Rule:** Any new pack whose content should NOT appear in the plant tray must: (a) set correct `family` fields on all entries, AND (b) confirm those family names are in `DECOR_FAMILIES` in `usePlantCatalog.js`. Verify in the tray before deploying.
 
-## L091 — Lotus / white-flower plants can't use chroma key (2026-09-18)
-**What happened:** Lotus petals are white/pale pink — similar to any bright background. Tried magenta, cyan, red, orange — Gemini always generates dark purple BG for lotus regardless. Even rembg (AI removal) ate the white petals.
-**Root cause:** Gemini hardcodes a dark/moody background for lotus regardless of prompt. White petals can't be separated from bright backgrounds by colour. rembg treats white petals as background.
-**Fix:** Dark purple BG actually works — it's far enough from pink/white petals that chroma key strips it cleanly. Accept that Gemini will use dark purple for lotus and use that as the target colour for stripping.
+## L091 — white plants can't use chroma key (2026-09-18)
 **Rule:** For plants with white/pale flowers, check the corner colour of the actual raw before assuming the BG is what the prompt specified. Sample corners, use that as chroma target.
-
-## L090 — Dual-tab generation: use from the start (2026-09-18)
-**What happened:** Rob pointed out mid-session that we had two Gemini tabs available but were only using one. Could have doubled throughput from the start.
-**Fix:** At the beginning of any sticker generation session, navigate both Gemini tabs to fresh sessions via `Page.navigate` to `gemini.google.com/app`, then run two background PowerShell jobs with `--tab 0` and `--tab 1` simultaneously.
-**Rule:** Always use dual-tab. Split the plant list in half, assign half to each tab job.
 
 ## L089 — Chroma key halo = 3 outer rings of contaminated pixels (2026-09-18)
 **What happened:** Italian Cypress and others showed a persistent magenta/purple halo after standard pipeline processing.
@@ -673,26 +659,21 @@ Settings: `sharp(inp).webp({ quality: 85 })` → 81–86% size reduction, visual
 **Fix:** Use the `plant` template for architectural/non-tree plants. Write shape descriptions that are direct and plant-specific without tree-specific negations.
 **Rule:** Only use the `deciduous` template for actual trees. Use `plant` template for everything else.
 
-## L086 — Re-processing sticker images introduces graininess (2026-09-17)
+## L086 — Re-processing sticker images introduces graininess, always start from the raw image: use copies for editing so the raw image is available. (2026-09-17)
 **What happened:** Daphne sticker had a white border artifact. Tried to fix by re-running chroma key pipeline on the already-processed `_nobg.png` file. Result was grainy/blurry.
 **Root cause:** Re-processing an already-processed PNG compounds compression artifacts. The numpy float32 cast + chroma key soft transition creates noise when applied to an image that has already been through background removal.
 **Fix:** Always regen from Gemini (fresh generation) when quality is poor. If re-processing from raw is needed: (1) crop white margin first, (2) run official sticker-pipeline.py on the clean crop, (3) resize to tier. Never re-process an already-processed sticker.
 **White border fix:** If raw has a white margin around the cyan square — crop to non-white content first, save as temp PNG, then run sticker-pipeline.py with --chroma 00FFFF on the temp file.
 
 ## L085 — Sticker TODO list + plant/pack/database standardization (2026-09-17)
-**What was built:** `research/STICKER-TODO.md` — single source of truth for unbuilt stickers. Auto-generated by comparing PLANT_LOOKUP (in `tools/sticker-generate-one.py`) vs actual PNGs in `app/public/stickers/`. 84 unbuilt, 234 built as of 2026-09-17.
+**What was built:** `research/STICKER-TODO.md` — single source of truth for unbuilt stickers. Auto-generated by comparing PLANT_LOOKUP (in `tools/sticker-generate-one.py`) vs actual PNGs in `app/public/stickers/`.
 **Key rules:**
 1. **Ground truth = `app/public/stickers/`** — the actual PNG files in the app. Not PLANT_LOOKUP, not the pack JS files, not PLANT-DATABASE.md. If a PNG is there, the plant is built.
-2. **STICKER-TODO.md = the checklist** — grouped by pack, wild items flagged `<!-- WILD - do last -->`, poppies noted as pending decision. Check off `- [x]` as each sticker is committed.
-3. **Wild/non-garden plants flagged in PLANT_LOOKUP** with `# 🌿 WILD — do last` comment. 9 flagged entries: marsh fern, samphire, cape gooseberry, luffa, garland chrysanthemum, water spinach, sea kale, turkish rocket, sloe/blackthorn.
-4. **Pack JS files** (`app/src/data/packs/`) have priority annotations in their header comments: `✅ DO FIRST` (pure garden plants) or `⚠️ MIXED` (some wild). All-complete packs have no annotation.
+2. **STICKER-TODO.md = the checklist** — grouped by pack
+4. **Pack JS files** (`app/src/data/packs/`) have priority annotations in their header comments. All-complete packs have no annotation.
 5. **PLANT-DATABASE.md** (`research/PLANT-DATABASE.md`) — detailed reference with Latin names, regions, traits. Not a reliable built/unbuilt tracker (column parsing is fragile). Use `app/public/stickers/` for that, not this file.
 6. **Regenerating the TODO list:** Run `check_unbuilt` script pattern (compare PLANT_LOOKUP sticker IDs vs built PNG base IDs) — do not rely on pack JS entry count, those only reflect what's been added to pack files, not what's been generated.
-7. **Pack JS files are NOT the source of truth for built status** — a plant can be generated + committed to `app/public/stickers/` before its pack JS entry is added. Always check the PNG folder.
-8. **DO FIRST packs (10):** fruit-berry, fruit-citrus, fruit-melons, fruit-nuts, fruit-stone (mostly), fruit-tropical, fruit-vine, vegetables-brassica, vegetables-bulb, vegetables-legumes.
-9. **MIXED packs (5):** vegetables-asian-greens, vegetables-fruiting, vegetables-perennial, vegetables-stem, ferns-woodland.
-10. **Wildflower poppy decision still pending** as of 2026-09-17: field poppy + california poppy generated (in raw-archive), held pending Option A (separate stickers) vs Option B (colour variants).
-
+7. **Pack JS files are NOT the source of truth for built status** — a plant can be generated + committed to `app/public/stickers/` before its pack JS entry is added. Always check the PNG folder. And make sure you proceed onto the webp conversion process to get the stickers appropriately updated into system.
 
 ## L084 — Dual-tab parallel sticker generation workflow (2026-09-16)
 **What was built:** Two Gemini tabs in Brave Debug + two sub-agents, each targeting a tab by index via `--tab N` flag. Generates 2 stickers simultaneously — roughly 2x throughput.

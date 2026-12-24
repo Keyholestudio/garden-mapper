@@ -76,7 +76,8 @@ const placeInZone = (group, family, layer) => {
 
 // Module-level Garden Friends catalog (must be outside component to avoid TDZ in useCallback)
 const GARDEN_FRIENDS_CATALOG = {
-  'bumbler': { key: 'bumbler', label: 'Bumbler', family: 'Garden Friend', size: 'BEE', decorGroup: 'bumbler', src: '/creatures/bee/Bee-Up-Right.png' },
+  'bumbler':  { key: 'bumbler',  label: 'Bumbler',  family: 'Garden Friend', size: 'BEE',      decorGroup: 'bumbler',  src: '/creatures/bee/Bee-Up-Right.png' },
+  'squirrel': { key: 'squirrel', label: 'Squirrel', family: 'Garden Friend', size: 'SQUIRREL', decorGroup: 'squirrel', src: '/creatures/squirrel/squirrel_1.png' },
 }
 
 export default function GardenEditor() {
@@ -190,7 +191,7 @@ export default function GardenEditor() {
   // ── Creatures ──
   // Garden Friends animate on plantLayer — no separate layer needed
   const { notifyCreaturePlaced, notifyCreatureRemoved, ensureAnimation, creatureStateRef } = useCreatures(stageRef, layersRef, state.plantDataRef)
-  const CREATURE_IDS = new Set(['bumbler'])
+  const CREATURE_IDS = new Set(['bumbler', 'squirrel'])
   // Garden Friends tap — arm pendingPlantRef directly (like plant click-to-place).
   // Do NOT change currentMode — that would navigate the user to the Decor panel.
   const handlePathSubTool = useCallback((id) => {
@@ -1340,7 +1341,7 @@ export default function GardenEditor() {
         if (!cb || cb.kind !== 'plant' || !cb.entry._img) return
         const { plantLayer } = layersRef.current
         if (!plantLayer) return
-        const sizeMap = { XS: 24, S: 40, M: 64, L: 96, XL: 128, XXL: 160 }
+        const sizeMap = SIZE_MAP
         const size = sizeMap[cb.entry.size] || 64
         // srcX/srcY are group top-left. addPlant expects center coords.
         // Paste one plant-width to the right, same vertical position.
@@ -2681,7 +2682,7 @@ export default function GardenEditor() {
                 if (!img) return
                 const scaleX = sel.group.scaleX(); const scaleY = sel.group.scaleY()
                 const srcX = sel.group.x(); const srcY = sel.group.y()
-                const sizeMap = { XS: 24, S: 40, M: 64, L: 96, XL: 128, XXL: 160 }
+                const sizeMap = SIZE_MAP
                 const size = sizeMap[d?.size] || 64
                 const entry = { ...d, _img: img, scaleX, scaleY }
                 const { plantLayer } = layersRef.current
@@ -2830,7 +2831,7 @@ export default function GardenEditor() {
             const scaleY = sel.group.scaleY()
             const srcX   = sel.group.x()
             const srcY   = sel.group.y()
-            const sizeMap = { XS: 24, S: 40, M: 64, L: 96, XL: 128, XXL: 160 }
+            const sizeMap = SIZE_MAP
             const size = sizeMap[d?.size] || 64
             const entry = { ...d, _img: img, scaleX, scaleY }
             // Copy + immediately paste to the right (touch-friendly: one tap)

@@ -331,8 +331,8 @@ Shape: Correct proportions.
 
 ## 8. Quality Gates (before any sticker goes live)
 
-- [ ] Background fully removed — no  flat solid magenta background (#FF00FF) pixels remaining
-- [ ] Subject clearly recognisable at 24px (squint test)
+- [ ] Background fully removed — no  flat solid magenta, red, chroma green, neon blue background (#FF00FF) pixels remaining
+- [ ] Subject clearly recognizable at 24px (squint test)
 - [ ] No white halo or dark fringe around edges
 - [ ] File named correctly per convention
 - [ ] PNG placed in `app/public/stickers/` and `stickers/`
