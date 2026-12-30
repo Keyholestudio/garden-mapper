@@ -25,7 +25,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 5px 0 5px;
+  padding: 5px 0 calc(5px + env(safe-area-inset-bottom));
   flex-shrink: 0;
 }
 
@@ -380,7 +380,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 5px 0 5px;
+  padding: 5px 0 calc(5px + env(safe-area-inset-bottom));
 }
 
 .mobile-edit-back-inline {
